@@ -1,0 +1,6 @@
+{
+  "datasets": {
+    "gan":       "synthetic_fmcg_gan",
+    "ecommerce": "syncartiq_ecommerce"
+  }
+}

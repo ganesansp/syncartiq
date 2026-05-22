@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <!-- Background -->
+  <rect width="400" height="400" fill="#f9fafb"/>
+
+  <!-- Subtle grid pattern -->
+  <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e5e7eb" stroke-width="0.5"/>
+  </pattern>
+  <rect width="400" height="400" fill="url(#grid)"/>
+
+  <!-- Box shape -->
+  <g transform="translate(200,175)">
+    <!-- Box bottom face -->
+    <path d="M-70 30 L0 60 L70 30 L70 -30 L0 0 L-70 -30 Z" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Box left face -->
+    <path d="M-70 -30 L-70 30 L0 60 L0 0 Z" fill="#a7f3d0" stroke="#6ee7b7" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Box right face -->
+    <path d="M70 -30 L70 30 L0 60 L0 0 Z" fill="#6ee7b7" stroke="#34d399" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Box top face -->
+    <path d="M0 -60 L70 -30 L0 0 L-70 -30 Z" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Lid flaps -->
+    <path d="M-70 -30 L-35 -47 L0 -30" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M70 -30 L35 -47 L0 -30" fill="#d1fae5" stroke="#6ee7b7" stroke-width="1.5" stroke-linejoin="round"/>
+  </g>
+
+  <!-- "Coming Soon" label background -->
+  <rect x="100" y="275" width="200" height="36" rx="18" fill="#059669"/>
+
+  <!-- "Coming Soon" text -->
+  <text x="200" y="299" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" fill="white" letter-spacing="0.5">Coming Soon</text>
+</svg>

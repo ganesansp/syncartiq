@@ -1,0 +1,18 @@
+{
+  "num_products": 434,
+  "num_customers": 20,
+  "min_orders_per_customer": 150,
+  "max_orders_per_customer": 200,
+  "min_reviews": 5,
+  "max_reviews": 10,
+  "order_years": 2,
+  "seed": 42,
+  "ctgan": {
+    "epochs": 100,
+    "batch_size": 500,
+    "generator_dim": [256, 256],
+    "discriminator_dim": [256, 256],
+    "force_retrain": false,
+    "models_dir": "trained_models/gan"
+  }
+}

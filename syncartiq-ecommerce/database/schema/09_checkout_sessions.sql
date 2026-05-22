@@ -1,0 +1,22 @@
+CREATE TABLE IF NOT EXISTS `{project}.{dataset}.checkout_sessions` (
+  checkout_session_id STRING NOT NULL,
+  cart_id STRING NOT NULL,
+  app_user_id STRING,
+  customer_id STRING,
+  checkout_status STRING,
+  shipping_address_id STRING,
+  billing_address_id STRING,
+  shipping_method_code STRING,
+  shipping_method_name STRING,
+  payment_method_code STRING,
+  payment_method_name STRING,
+  subtotal_amount FLOAT64,
+  tax_amount FLOAT64,
+  shipping_amount FLOAT64,
+  discount_amount FLOAT64,
+  grand_total FLOAT64,
+  started_at TIMESTAMP,
+  completed_at TIMESTAMP,
+  created_at TIMESTAMP,
+  updated_at TIMESTAMP
+);

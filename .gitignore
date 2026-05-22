@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# CTGAN/TVAE trained model cache (auto-generated, can be retrained)
+synthetic_fmcg_gan_platform/trained_models/*.pkl
+synthetic_data_generator/trained_models/**/*.pkl
+synthetic_data_generator/trained_models/*.pkl
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment / secrets
+.env
+*.env
+service_account*.json
+credentials*.json
+
+# Logs
+*.log
+logs/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Claude Code
+.claude/

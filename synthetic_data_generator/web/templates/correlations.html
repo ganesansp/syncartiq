@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Correlations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Correlation Heatmaps — GAN vs TVAE</h1>
+  <p class="muted">How well does each model preserve inter-column relationships? Lower MAE = better preserved correlations.</p>
+</div>
+
+{% if not has_report %}
+<div class="alert alert-warning">
+  No quality report found. Run <code>python main.py --mode compare</code> first.
+</div>
+{% else %}
+
+{% for table, corr in corr_data.items() %}
+<div class="card">
+  <div class="card-header">Table: <code>{{ table }}</code>
+    {% if corr.mae_gan_vs_tvae is defined %}
+    <span class="badge badge-info ml-auto">Correlation MAE (GAN vs TVAE): {{ corr.mae_gan_vs_tvae }}</span>
+    {% endif %}
+  </div>
+
+  <div class="heatmap-row">
+    {% for model in ['gan', 'tvae'] %}
+    {% if corr[model] is defined %}
+    {% set model_data = corr[model] %}
+    {% set cols = model_data['columns'] %}
+    {% set matrix = model_data['matrix'] %}
+    <div class="heatmap-block">
+      <div class="heatmap-title">{{ model | upper }}</div>
+      <table class="heatmap-table">
+        <thead>
+          <tr>
+            <th></th>
+            {% for col in cols %}<th class="heatmap-col-label">{{ col }}</th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for i in range(cols | length) %}
+          <tr>
+            <td class="heatmap-row-label">{{ cols[i] }}</td>
+            {% for j in range(matrix[i] | length) %}
+            {% set val = matrix[i][j] %}
+            {% set abs_val = val | abs %}
+            <td class="heatmap-cell"
+                style="background: {% if val >= 0 %}rgba(79,140,255,{{ abs_val }}){% else %}rgba(255,90,90,{{ abs_val }}){% endif %};"
+                title="{{ cols[i] }} × {{ cols[j] }}: {{ val }}">
+              {{ val }}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+  No correlation data available. Ensure both GAN and TVAE datasets have been generated.
+</div>
+{% endfor %}
+
+{% endif %}
+{% endblock %}

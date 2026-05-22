@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Quality Report{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Full Quality Report</h1>
+  <p class="muted">Kolmogorov–Smirnov tests and Distance to Closest Record (DCR) across all tables.</p>
+</div>
+
+{% if not has_report %}
+<div class="alert alert-warning">
+  No quality report found. Run <code>python main.py --mode compare</code> first.
+</div>
+{% else %}
+
+<!-- KS Test Results -->
+<div class="card">
+  <div class="card-header">Kolmogorov–Smirnov Test Results
+    <span class="badge badge-info ml-auto">{{ ks_rows | length }} tests</span>
+  </div>
+  <p class="card-desc">p &gt; 0.05 → distributions are <strong>statistically similar</strong> between GAN and TVAE for that column.</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Table</th>
+        <th>Column</th>
+        <th class="text-right">KS Statistic</th>
+        <th class="text-right">p-value</th>
+        <th class="text-center">Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in ks_rows %}
+      <tr>
+        <td><code>{{ row.table }}</code></td>
+        <td><code>{{ row.column }}</code></td>
+        <td class="text-right">{{ row.statistic }}</td>
+        <td class="text-right">{{ row.p_value }}</td>
+        <td class="text-center">
+          {% if row.similar %}
+          <span class="badge badge-success">Similar ✓</span>
+          {% else %}
+          <span class="badge badge-danger">Different ✗</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- DCR (Privacy Scores) -->
+<div class="card">
+  <div class="card-header">Distance to Closest Record (DCR) — Privacy Score</div>
+  <p class="card-desc">Higher DCR = synthetic rows are more distant from each other = better privacy / more diversity.</p>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Table</th>
+        <th class="text-right">GAN DCR</th>
+        <th class="text-right">TVAE DCR</th>
+        <th class="text-center">Better</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for table, dcr in dcr_data.items() %}
+      {% if dcr %}
+      <tr>
+        <td><code>{{ table }}</code></td>
+        <td class="text-right">{{ dcr.gan if dcr.gan is not none else '—' }}</td>
+        <td class="text-right">{{ dcr.tvae if dcr.tvae is not none else '—' }}</td>
+        <td class="text-center">
+          {% if dcr.gan is not none and dcr.tvae is not none %}
+            {% if dcr.gan > dcr.tvae %}
+            <span class="badge badge-success">GAN</span>
+            {% elif dcr.tvae > dcr.gan %}
+            <span class="badge badge-success">TVAE</span>
+            {% else %}
+            <span class="badge badge-info">Tie</span>
+            {% endif %}
+          {% else %}
+          —
+          {% endif %}
+        </td>
+      </tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endif %}
+{% endblock %}

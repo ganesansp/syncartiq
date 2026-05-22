@@ -1,0 +1,51 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: #059669;
+  --brand-light: #10b981;
+  --brand-dark: #047857;
+  --surface-950: #ffffff;
+  --surface-900: #f9fafb;
+  --surface-800: #f3f4f6;
+  --surface-700: #e5e7eb;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background-color: var(--surface-950);
+  color: #111827;
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thin scrollbar for chat list & messages */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+/* Prose-style message content */
+.message-content h1, .message-content h2, .message-content h3 {
+  font-weight: 600;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+.message-content p { margin-bottom: 0.5rem; }
+.message-content ul, .message-content ol {
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+.message-content li { margin-bottom: 0.25rem; }
+.message-content strong { font-weight: 600; }
+.message-content code {
+  background: rgba(0, 0, 0, 0.06);
+  border-radius: 3px;
+  padding: 0 4px;
+  font-size: 0.85em;
+  font-family: 'Courier New', monospace;
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Synthetic Data Generator{% endblock %} — SyncArtiq</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="navbar-brand" href="/">
+    <span class="brand-icon">⚙</span> Synthetic Data Generator
+  </a>
+  <div class="navbar-links">
+    <a href="/" class="nav-link {% if request.url.path == '/' %}active{% endif %}">Overview</a>
+    <a href="/distributions" class="nav-link {% if request.url.path == '/distributions' %}active{% endif %}">Distributions</a>
+    <a href="/correlations"  class="nav-link {% if request.url.path == '/correlations'  %}active{% endif %}">Correlations</a>
+    <a href="/quality-report" class="nav-link {% if request.url.path == '/quality-report' %}active{% endif %}">Quality Report</a>
+  </div>
+  <div class="navbar-badge">
+    <span class="prod-badge prod-{{ production_model }}">
+      Production: {{ production_model | upper }}
+    </span>
+  </div>
+</nav>
+
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  SyncArtiq · Synthetic Data Generator · Data Quality Dashboard
+</footer>
+
+</body>
+</html>

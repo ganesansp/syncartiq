@@ -1,0 +1,3344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SynCartIQ — Technical Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:            #F5F8FF;
+    --title-blue:    #0C0A9E;
+    --text-dark:     #191919;
+    --text-muted:    #4A5568;
+    --accent-purple: #674EA7;
+    --card-bg:       #FFFFFF;
+    --border:        #D9DDF2;
+    --table-header:  #E9E8FF;
+    --bg-code:       #EDF0FA;
+    --sidebar-w:     248px;
+    --font:          'Poppins', 'Inter', 'Arial', sans-serif;
+    --mono:          'IBM Plex Mono', 'Courier New', monospace;
+    /* legacy aliases kept for SVG diagrams */
+    --text:          #191919;
+    --muted:         #4A5568;
+    --bg-soft:       #EDF0FA;
+  }
+
+  html { scroll-behavior: smooth; font-size: 15px; }
+
+  body {
+    font-family: var(--font);
+    color: var(--text-dark);
+    background: var(--bg);
+    line-height: 1.65;
+    display: flex;
+  }
+
+  /* ── Sidebar ── */
+  nav#sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    overflow-y: auto;
+    border-right: 1px solid var(--border);
+    padding: 28px 0 32px;
+    background: var(--card-bg);
+    z-index: 100;
+  }
+
+  nav#sidebar .logo {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  nav#sidebar .logo strong {
+    display: block;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--title-blue);
+  }
+  nav#sidebar .logo span {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  nav#sidebar ul { list-style: none; }
+  nav#sidebar ul li a {
+    display: block;
+    padding: 5px 20px;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border-left: 2px solid transparent;
+  }
+  nav#sidebar ul li a:hover { color: var(--title-blue); border-left-color: var(--border); }
+  nav#sidebar ul li a.active { color: var(--title-blue); font-weight: 600; border-left-color: var(--title-blue); }
+  nav#sidebar ul li.group {
+    padding: 12px 20px 4px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-purple);
+    font-family: var(--mono);
+  }
+
+  /* ── Main content ── */
+  main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    min-height: 100vh;
+    padding: 56px 64px 96px;
+    max-width: calc(var(--sidebar-w) + 860px);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── Typography ── */
+  h1 {
+    font-family: var(--mono);
+    font-size: 2.4rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 8px;
+    color: var(--title-blue);
+  }
+  h2 {
+    font-family: var(--mono);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 52px 0 0;
+    padding-top: 48px;
+    padding-bottom: 12px;
+    border-top: 1px solid var(--border);
+    border-bottom: 2px solid var(--title-blue);
+    color: var(--title-blue);
+    position: relative;
+  }
+  h2:first-of-type { border-top: none; margin-top: 32px; }
+  h2::after {
+    content: '';
+    position: absolute;
+    bottom: -6px; right: 0;
+    width: 10px; height: 10px;
+    border: 2px solid var(--title-blue);
+    border-radius: 50%;
+    background: var(--bg);
+  }
+  /* spacer below h2 */
+  h2 + * { margin-top: 20px; }
+  h3 {
+    font-family: var(--font);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 28px 0 10px;
+    color: var(--text-dark);
+  }
+  h4 {
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin: 20px 0 8px;
+    color: var(--accent-purple);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  p  { margin-bottom: 12px; color: var(--text-muted); }
+  a  { color: var(--title-blue); }
+
+  .subtitle { font-size: 0.95rem; color: var(--text-muted); margin-bottom: 0; font-family: var(--mono); }
+  .lead { font-size: 1rem; color: var(--text-muted); max-width: 640px; margin-bottom: 0; }
+
+  section { scroll-margin-top: 32px; }
+
+  /* ── Tables ── */
+  .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: 10px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--table-header);
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--title-blue);
+    border-bottom: 1px solid var(--border);
+  }
+  td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; color: var(--text-dark); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #F3F5FF; }
+  td code, th code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--bg-code);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--accent-purple);
+  }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    margin: 12px 0;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--title-blue);
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    background: var(--bg-code);
+    padding: 2px 5px;
+    border-radius: 3px;
+    color: var(--accent-purple);
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: var(--title-blue); }
+
+  /* ── Diagrams ── */
+  .diagram {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--card-bg);
+    padding: 28px 24px;
+    margin: 20px 0;
+    overflow-x: auto;
+    box-shadow: 0 4px 16px rgba(12,10,158,0.06);
+  }
+
+  /* SVG diagram styles */
+  .diagram svg text { font-family: var(--font); }
+
+  /* Box-based diagram (CSS) */
+  .arch-grid {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: var(--card-bg);
+    font-size: 13px;
+    box-shadow: 0 2px 8px rgba(12,10,158,0.05);
+  }
+  .box .box-title {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 10px;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent-purple);
+  }
+  .box .box-name {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: var(--text-dark);
+  }
+  .box .box-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  .box.highlight {
+    background: var(--table-header);
+    border-color: var(--border);
+  }
+
+  .arrow {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 18px;
+    line-height: 1;
+    margin: 2px 0;
+    user-select: none;
+  }
+  .arrow-h { display: flex; align-items: center; gap: 8px; }
+  .arrow-h .line { flex: 1; height: 1px; background: var(--border); }
+
+  /* Flow steps */
+  .flow-steps { counter-reset: step; display: flex; flex-direction: column; gap: 0; }
+  .flow-step {
+    display: flex;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .flow-step:last-child { border-bottom: none; }
+  .flow-step::before {
+    counter-increment: step;
+    content: counter(step);
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--title-blue);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--mono);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .flow-step-content strong { font-size: 13.5px; display: block; margin-bottom: 2px; color: var(--text-dark); }
+  .flow-step-content span { font-size: 12.5px; color: var(--text-muted); }
+
+  /* Tag/badge */
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--table-header);
+    color: var(--title-blue);
+    font-family: var(--mono);
+    vertical-align: middle;
+  }
+
+  /* Module tree */
+  .tree {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    line-height: 1.7;
+    white-space: pre;
+    overflow-x: auto;
+    margin: 12px 0;
+    color: var(--title-blue);
+  }
+
+  /* Callout */
+  .note {
+    border-left: 3px solid var(--accent-purple);
+    padding: 10px 16px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--table-header);
+    border-radius: 0 8px 8px 0;
+  }
+  .note strong { color: var(--title-blue); }
+
+  /* Grid layouts */
+  .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cols-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .cols-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  .screenshot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin: 1.25rem 0;
+  }
+  .screenshot-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--card-bg);
+    box-shadow: 0 2px 8px rgba(12,10,158,0.06);
+    transition: box-shadow 0.18s;
+  }
+  .screenshot-card:hover { box-shadow: 0 6px 22px rgba(12,10,158,0.13); }
+  .screenshot-card img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    border-bottom: 1px solid var(--border);
+  }
+  .screenshot-card .sc-caption {
+    padding: 8px 12px 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--title-blue);
+    font-family: var(--mono);
+  }
+  .screenshot-card .sc-sub {
+    padding: 0 12px 10px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .link-tile {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: var(--card-bg);
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    box-shadow: 0 2px 8px rgba(12,10,158,0.06);
+  }
+  .link-tile:hover {
+    border-color: var(--title-blue);
+    box-shadow: 0 4px 18px rgba(12,10,158,0.14);
+  }
+  .link-tile .lt-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+  }
+  .link-tile .lt-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--title-blue);
+    margin-bottom: 6px;
+  }
+  .link-tile .lt-url {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: auto;
+  }
+
+  @media (max-width: 700px) { .cols-2, .cols-3, .cols-4 { grid-template-columns: 1fr; } }
+
+  /* Service card */
+  .service-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    background: var(--card-bg);
+    box-shadow: 0 2px 10px rgba(12,10,158,0.05);
+  }
+  .service-card .sc-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-purple);
+    margin-bottom: 4px;
+  }
+  .service-card .sc-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: var(--text-dark); }
+  .service-card .sc-port { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); margin-bottom: 8px; }
+  .service-card .sc-desc { font-size: 12.5px; color: var(--text-muted); }
+
+  /* ── Footer ── */
+  footer { margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #b5bde8; }
+</style>
+</head>
+<body>
+
+<!-- ── Circuit decorations ── -->
+<svg style="position:fixed;top:0;left:248px;pointer-events:none;z-index:0;opacity:0.18;" width="300" height="240" viewBox="0 0 300 240" aria-hidden="true">
+  <path d="M0 48 H90 V24 H180 V64 H240" stroke="#4B5FE0" stroke-width="1" fill="none"/>
+  <path d="M90 48 V96 H140 V120" stroke="#674EA7" stroke-width="0.8" fill="none"/>
+  <path d="M0 96 H48 V144 H90 V120" stroke="#4B5FE0" stroke-width="0.8" fill="none"/>
+  <path d="M180 24 V0" stroke="#4B5FE0" stroke-width="0.8" fill="none"/>
+  <path d="M240 64 H270 V40" stroke="#4B5FE0" stroke-width="0.7" fill="none"/>
+  <circle cx="90" cy="48" r="3" fill="#4B5FE0"/>
+  <circle cx="180" cy="64" r="2.5" fill="#674EA7"/>
+  <circle cx="48" cy="96" r="2" fill="#4B5FE0"/>
+  <circle cx="140" cy="120" r="2" fill="#674EA7"/>
+  <rect x="236" y="60" width="8" height="8" rx="1.5" fill="none" stroke="#4B5FE0" stroke-width="1"/>
+  <rect x="136" y="116" width="8" height="8" rx="1.5" fill="none" stroke="#674EA7" stroke-width="1"/>
+  <!-- dot matrix -->
+  <g fill="#C4C8EF">
+    <circle cx="260" cy="100" r="1.2"/><circle cx="278" cy="100" r="1.2"/><circle cx="296" cy="100" r="1.2"/>
+    <circle cx="260" cy="118" r="1.2"/><circle cx="278" cy="118" r="1.2"/><circle cx="296" cy="118" r="1.2"/>
+    <circle cx="260" cy="136" r="1.2"/><circle cx="278" cy="136" r="1.2"/><circle cx="296" cy="136" r="1.2"/>
+    <circle cx="260" cy="154" r="1.2"/><circle cx="278" cy="154" r="1.2"/><circle cx="296" cy="154" r="1.2"/>
+    <circle cx="260" cy="172" r="1.2"/><circle cx="278" cy="172" r="1.2"/><circle cx="296" cy="172" r="1.2"/>
+    <circle cx="260" cy="190" r="1.2"/><circle cx="278" cy="190" r="1.2"/><circle cx="296" cy="190" r="1.2"/>
+  </g>
+</svg>
+<svg style="position:fixed;right:0;top:25%;pointer-events:none;z-index:0;opacity:0.14;" width="80" height="420" viewBox="0 0 80 420" aria-hidden="true">
+  <path d="M80 0 V80 H48 V140 H80 V220 H32 V300 H80 V380 V420" stroke="#4B5FE0" stroke-width="1" fill="none"/>
+  <circle cx="48" cy="140" r="2.5" fill="#674EA7"/>
+  <circle cx="32" cy="300" r="2.5" fill="#4B5FE0"/>
+  <path d="M48 140 H20 V170" stroke="#674EA7" stroke-width="0.8" fill="none"/>
+  <path d="M32 300 H8 V330" stroke="#4B5FE0" stroke-width="0.7" fill="none"/>
+  <rect x="6" y="166" width="8" height="8" rx="1.5" fill="none" stroke="#674EA7" stroke-width="1"/>
+  <rect x="4" y="326" width="8" height="8" rx="1.5" fill="none" stroke="#4B5FE0" stroke-width="1"/>
+</svg>
+<svg style="position:fixed;bottom:0;left:0;pointer-events:none;z-index:0;opacity:0.16;" width="220" height="180" viewBox="0 0 220 180" aria-hidden="true">
+  <path d="M0 140 H60 V100 H120 V130 H180" stroke="#4B5FE0" stroke-width="1" fill="none"/>
+  <path d="M60 100 V60 H100" stroke="#674EA7" stroke-width="0.8" fill="none"/>
+  <path d="M0 60 H40 V40 H80" stroke="#4B5FE0" stroke-width="0.7" fill="none"/>
+  <circle cx="60" cy="100" r="3" fill="#4B5FE0"/>
+  <circle cx="40" cy="60" r="2" fill="#674EA7"/>
+  <rect x="96" y="56" width="8" height="8" rx="1.5" fill="none" stroke="#674EA7" stroke-width="1"/>
+  <rect x="176" y="126" width="8" height="8" rx="1.5" fill="none" stroke="#4B5FE0" stroke-width="1"/>
+  <!-- dot matrix -->
+  <g fill="#C4C8EF">
+    <circle cx="140" cy="40" r="1.2"/><circle cx="158" cy="40" r="1.2"/><circle cx="176" cy="40" r="1.2"/><circle cx="194" cy="40" r="1.2"/>
+    <circle cx="140" cy="58" r="1.2"/><circle cx="158" cy="58" r="1.2"/><circle cx="176" cy="58" r="1.2"/><circle cx="194" cy="58" r="1.2"/>
+    <circle cx="140" cy="76" r="1.2"/><circle cx="158" cy="76" r="1.2"/><circle cx="176" cy="76" r="1.2"/><circle cx="194" cy="76" r="1.2"/>
+  </g>
+</svg>
+
+<!-- ═══════════════════════════════════════════════ SIDEBAR ═══════ -->
+<nav id="sidebar">
+  <div class="logo">
+    <strong>SynCartIQ</strong>
+    <span>Technical Documentation</span>
+  </div>
+  <ul>
+    <li class="group">Overview</li>
+    <li><a href="#overview">Introduction</a></li>
+    <li><a href="#services">Services at a Glance</a></li>
+
+    <li class="group">Diagrams</li>
+    <li><a href="#arch">Overall Architecture</a></li>
+    <li><a href="#dataflow">Data Flow</a></li>
+    <li><a href="#integration">Service Integration</a></li>
+    <li><a href="#jwt-flow">JWT Auth Flow</a></li>
+
+    <li class="group">Modules</li>
+    <li><a href="#ecom-backend">Ecommerce Backend</a></li>
+    <li><a href="#ecom-frontend">Ecommerce Frontend</a></li>
+    <li><a href="#ecom-storefront">Storefront Features</a></li>
+    <li><a href="#admin-console">Admin Console</a></li>
+    <li><a href="#ai-webapp">AI Web Application</a></li>
+    <li><a href="#ai-backend">AI Assistant Backend</a></li>
+    <li><a href="#ai-frontend">AI Assistant Frontend</a></li>
+    <li><a href="#datagen">Synthetic Data Generator</a></li>
+
+    <li class="group">In Depth</li>
+    <li><a href="#chat-dataflow">AI Chat Data Flow</a></li>
+    <li><a href="#agent-routing">AI Agent Routing</a></li>
+    <li><a href="#replenishment">Replenishment Engine</a></li>
+    <li><a href="#langfuse-trace">Langfuse Trace Anatomy</a></li>
+    <li><a href="#datagen-flow">Data Pipeline Flow</a></li>
+    <li><a href="#pii-handling">PII &amp; Data Privacy</a></li>
+    <li><a href="#hitl">Human in the Loop</a></li>
+
+    <li class="group">Reference</li>
+    <li><a href="#tech">Technology Stack</a></li>
+    <li><a href="#setup">Setup &amp; Run</a></li>
+    <li><a href="#config">Configuration</a></li>
+    <li><a href="#deployment">Deployment</a></li>
+    <li><a href="#database">Database Schema</a></li>
+    <li><a href="#limitations">Limitations &amp; Decisions</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════════════════════════════════ MAIN ══════════ -->
+<main>
+
+<!-- ── Header ── -->
+<section id="overview">
+  <p class="subtitle">Technical Documentation &nbsp;·&nbsp; v1.0</p>
+  <h1>SynCartIQ</h1>
+  <p class="lead">A full-stack FMCG e-commerce platform with an AI-powered conversational shopping assistant, built on Google Cloud, BigQuery, and the Google Agent Development Kit.</p>
+
+  <div style="margin-top:24px;">
+    <p class="subtitle" style="margin-bottom:10px;">Key Links</p>
+    <div class="cols-4">
+      <a class="link-tile" href="https://ecommerce-web-iuun5wm2ha-el.a.run.app/" target="_blank" rel="noopener">
+        <div class="lt-label">Storefront</div>
+        <div class="lt-name">FMCG E-commerce ↗</div>
+        <div class="lt-url">ecommerce-web…run.app</div>
+      </a>
+      <a class="link-tile" href="https://ai-web-iuun5wm2ha-el.a.run.app/chat" target="_blank" rel="noopener">
+        <div class="lt-label">AI Assistant</div>
+        <div class="lt-name">Chat Interface ↗</div>
+        <div class="lt-url">ai-web…run.app/chat</div>
+      </a>
+      <a class="link-tile" href="https://ecommerce-web-iuun5wm2ha-el.a.run.app/admin" target="_blank" rel="noopener">
+        <div class="lt-label">Admin Panel</div>
+        <div class="lt-name">Dashboard ↗</div>
+        <div class="lt-url">ecommerce-web…run.app/admin</div>
+      </a>
+      <a class="link-tile" href="https://cloud.langfuse.com/project/cmpdqaorq06qzad076hyp8yxt" target="_blank" rel="noopener">
+        <div class="lt-label">Observability</div>
+        <div class="lt-name">Langfuse Traces ↗</div>
+        <div class="lt-url">cloud.langfuse.com/project/…</div>
+      </a>
+    </div>
+  </div>
+
+  <div style="margin-top:24px;" class="cols-2">
+    <div class="box">
+      <div class="box-title">Platform</div>
+      <div class="box-name">FMCG E-commerce</div>
+      <div class="box-meta">Next.js 14 · FastAPI · BigQuery</div>
+    </div>
+    <div class="box">
+      <div class="box-title">AI Layer</div>
+      <div class="box-name">Conversational Assistant</div>
+      <div class="box-meta">Google ADK · Gemini 2.5 Flash · SSE</div>
+    </div>
+    <div class="box">
+      <div class="box-title">Infrastructure</div>
+      <div class="box-name">Google Cloud Run</div>
+      <div class="box-meta">Secret Manager · Artifact Registry · Cloud Build</div>
+    </div>
+    <div class="box">
+      <div class="box-title">Data</div>
+      <div class="box-name">Synthetic Data Pipeline</div>
+      <div class="box-meta">CTGAN · BigQuery · Cloud Storage</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Services ── -->
+<section id="services">
+  <h2>Services at a Glance</h2>
+  <div class="cols-2" style="margin-top:16px;">
+    <div class="service-card">
+      <div class="sc-label">Storefront</div>
+      <div class="sc-name">Ecommerce Frontend</div>
+      <div class="sc-port">:3000 &nbsp;/&nbsp; ecommerce-web (Cloud Run)</div>
+      <div class="sc-desc">Next.js shopping UI — product browsing, cart, checkout, account, admin panel with analytics dashboard.</div>
+    </div>
+    <div class="service-card">
+      <div class="sc-label">API</div>
+      <div class="sc-name">Ecommerce Backend</div>
+      <div class="sc-port">:8000 &nbsp;/&nbsp; ecommerce-api (Cloud Run)</div>
+      <div class="sc-desc">FastAPI serving 10 router groups. All data is in BigQuery. Handles auth, catalog, cart, checkout, orders, and admin endpoints.</div>
+    </div>
+    <div class="service-card">
+      <div class="sc-label">Chat UI</div>
+      <div class="sc-name">AI Assistant Frontend</div>
+      <div class="sc-port">:3001 &nbsp;/&nbsp; ai-web (Cloud Run)</div>
+      <div class="sc-desc">Standalone Next.js chat interface with SSE streaming, JWT auth, replenishment sidebar, and interactive card components rendered inline for products, orders, cart, and payment.</div>
+    </div>
+    <div class="service-card">
+      <div class="sc-label">AI API</div>
+      <div class="sc-name">AI Assistant Backend</div>
+      <div class="sc-port">:8001 &nbsp;/&nbsp; ai-api (Cloud Run)</div>
+      <div class="sc-desc">FastAPI + Google ADK monolithic orchestrator — handles all intents (orders, cart, checkout, search, trending, replenishment) with direct FunctionTool closures. Streams responses as SSE. Traced via Langfuse.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ DIAGRAMS ═══════════════════ -->
+
+<!-- ── Overall Architecture ── -->
+<section id="arch">
+  <h2>Overall Architecture</h2>
+  <p>Four Cloud Run services communicate over HTTPS. All persistent state lives in BigQuery. Product images are stored in Cloud Storage. Secrets are injected from Secret Manager at deploy time.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 760 520" width="100%" style="font-family:'Inter',sans-serif;font-size:12px;">
+
+      <!-- ── Users ── -->
+      <rect x="10" y="10" width="110" height="44" rx="6" fill="#f9fafb" stroke="#e5e7eb"/>
+      <text x="65" y="28" text-anchor="middle" font-weight="600" font-size="11">End User</text>
+      <text x="65" y="44" text-anchor="middle" fill="#6b7280" font-size="10">Browser</text>
+
+      <rect x="140" y="10" width="110" height="44" rx="6" fill="#f9fafb" stroke="#e5e7eb"/>
+      <text x="195" y="28" text-anchor="middle" font-weight="600" font-size="11">Admin</text>
+      <text x="195" y="44" text-anchor="middle" fill="#6b7280" font-size="10">/admin panel</text>
+
+      <!-- ── Frontend tier ── -->
+      <rect x="8" y="100" width="340" height="14" rx="3" fill="#f3f4f6"/>
+      <text x="178" y="111" text-anchor="middle" fill="#9ca3af" font-size="9" font-weight="600" letter-spacing="1">FRONTEND  ·  Google Cloud Run</text>
+
+      <rect x="10" y="122" width="155" height="60" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+      <text x="87" y="142" text-anchor="middle" font-weight="700" font-size="12">Ecommerce Frontend</text>
+      <text x="87" y="158" text-anchor="middle" fill="#6b7280" font-size="10">Next.js 14 · App Router</text>
+      <text x="87" y="173" text-anchor="middle" fill="#9ca3af" font-size="10">:3000  ecommerce-web</text>
+
+      <rect x="193" y="122" width="155" height="60" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+      <text x="270" y="142" text-anchor="middle" font-weight="700" font-size="12">AI Assistant Frontend</text>
+      <text x="270" y="158" text-anchor="middle" fill="#6b7280" font-size="10">Next.js 14 · SSE client</text>
+      <text x="270" y="173" text-anchor="middle" fill="#9ca3af" font-size="10">:3001  ai-web</text>
+
+      <!-- ── arrows user→frontend ── -->
+      <line x1="65" y1="54" x2="65" y2="122" stroke="#d1d5db" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="195" y1="54" x2="195" y2="122" stroke="#d1d5db" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ── Backend tier ── -->
+      <rect x="8" y="232" width="340" height="14" rx="3" fill="#f3f4f6"/>
+      <text x="178" y="243" text-anchor="middle" fill="#9ca3af" font-size="9" font-weight="600" letter-spacing="1">BACKEND  ·  Google Cloud Run</text>
+
+      <rect x="10" y="254" width="155" height="60" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+      <text x="87" y="274" text-anchor="middle" font-weight="700" font-size="12">Ecommerce API</text>
+      <text x="87" y="290" text-anchor="middle" fill="#6b7280" font-size="10">FastAPI · Pydantic v2</text>
+      <text x="87" y="305" text-anchor="middle" fill="#9ca3af" font-size="10">:8000  ecommerce-api</text>
+
+      <rect x="193" y="254" width="155" height="60" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+      <text x="270" y="274" text-anchor="middle" font-weight="700" font-size="12">AI API</text>
+      <text x="270" y="290" text-anchor="middle" fill="#6b7280" font-size="10">FastAPI · Google ADK</text>
+      <text x="270" y="305" text-anchor="middle" fill="#9ca3af" font-size="10">:8001  ai-api</text>
+
+      <!-- ── arrows frontend→backend ── -->
+      <line x1="87" y1="182" x2="87" y2="254" stroke="#d1d5db" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="270" y1="182" x2="270" y2="254" stroke="#d1d5db" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- ai-web → ecommerce-api (JWT auth) -->
+      <path d="M 193 284 Q 160 284 140 284" stroke="#d1d5db" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-sm)"/>
+      <!-- ai-api → ecommerce-api (tools) -->
+      <path d="M 193 300 Q 160 300 165 300" stroke="#d1d5db" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-sm)"/>
+
+      <!-- ── GCP Data tier ── -->
+      <rect x="8" y="368" width="340" height="14" rx="3" fill="#f3f4f6"/>
+      <text x="178" y="379" text-anchor="middle" fill="#9ca3af" font-size="9" font-weight="600" letter-spacing="1">DATA  ·  Google Cloud</text>
+
+      <rect x="10" y="390" width="155" height="60" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+      <text x="87" y="412" text-anchor="middle" font-weight="700" font-size="12">BigQuery</text>
+      <text x="87" y="428" text-anchor="middle" fill="#6b7280" font-size="10">syncartiq_ecommerce</text>
+      <text x="87" y="444" text-anchor="middle" fill="#9ca3af" font-size="10">14 tables · asia-south1</text>
+
+      <rect x="193" y="390" width="155" height="60" rx="6" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+      <text x="270" y="412" text-anchor="middle" font-weight="700" font-size="12">Cloud Storage</text>
+      <text x="270" y="428" text-anchor="middle" fill="#6b7280" font-size="10">syncartiq-product-images</text>
+      <text x="270" y="444" text-anchor="middle" fill="#9ca3af" font-size="10">Public image URLs</text>
+
+      <!-- ── arrows backend→data ── -->
+      <line x1="87" y1="314" x2="87" y2="390" stroke="#d1d5db" stroke-width="1.5" marker-end="url(#arr)"/>
+      <line x1="270" y1="314" x2="270" y2="390" stroke="#d1d5db" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ── External services column ── -->
+      <rect x="390" y="100" width="360" height="14" rx="3" fill="#f3f4f6"/>
+      <text x="570" y="111" text-anchor="middle" fill="#9ca3af" font-size="9" font-weight="600" letter-spacing="1">EXTERNAL &amp; SUPPORTING SERVICES</text>
+
+      <!-- Gemini -->
+      <rect x="392" y="122" width="160" height="60" rx="6" fill="#fff" stroke="#d1d5db"/>
+      <text x="472" y="142" text-anchor="middle" font-weight="700" font-size="12">Google Gemini API</text>
+      <text x="472" y="158" text-anchor="middle" fill="#6b7280" font-size="10">gemini-2.5-flash</text>
+      <text x="472" y="173" text-anchor="middle" fill="#9ca3af" font-size="10">LLM inference</text>
+
+      <!-- Langfuse -->
+      <rect x="570" y="122" width="160" height="60" rx="6" fill="#fff" stroke="#d1d5db"/>
+      <text x="650" y="142" text-anchor="middle" font-weight="700" font-size="12">Langfuse</text>
+      <text x="650" y="158" text-anchor="middle" fill="#6b7280" font-size="10">cloud.langfuse.com</text>
+      <text x="650" y="173" text-anchor="middle" fill="#9ca3af" font-size="10">AI observability &amp; tracing</text>
+
+      <!-- Secret Manager -->
+      <rect x="392" y="210" width="160" height="60" rx="6" fill="#fff" stroke="#d1d5db"/>
+      <text x="472" y="230" text-anchor="middle" font-weight="700" font-size="12">Secret Manager</text>
+      <text x="472" y="246" text-anchor="middle" fill="#6b7280" font-size="10">JWT · OAuth · API keys</text>
+      <text x="472" y="261" text-anchor="middle" fill="#9ca3af" font-size="10">5 secrets</text>
+
+      <!-- Google OAuth -->
+      <rect x="570" y="210" width="160" height="60" rx="6" fill="#fff" stroke="#d1d5db"/>
+      <text x="650" y="230" text-anchor="middle" font-weight="700" font-size="12">Google OAuth 2.0</text>
+      <text x="650" y="246" text-anchor="middle" fill="#6b7280" font-size="10">Identity Services</text>
+      <text x="650" y="261" text-anchor="middle" fill="#9ca3af" font-size="10">Social login</text>
+
+      <!-- Cloud Build -->
+      <rect x="392" y="298" width="160" height="60" rx="6" fill="#fff" stroke="#d1d5db"/>
+      <text x="472" y="318" text-anchor="middle" font-weight="700" font-size="12">Cloud Build</text>
+      <text x="472" y="334" text-anchor="middle" fill="#6b7280" font-size="10">Container image builds</text>
+      <text x="472" y="349" text-anchor="middle" fill="#9ca3af" font-size="10">No local Docker needed</text>
+
+      <!-- Artifact Registry -->
+      <rect x="570" y="298" width="160" height="60" rx="6" fill="#fff" stroke="#d1d5db"/>
+      <text x="650" y="318" text-anchor="middle" font-weight="700" font-size="12">Artifact Registry</text>
+      <text x="650" y="334" text-anchor="middle" fill="#6b7280" font-size="10">asia-south1-docker.pkg.dev</text>
+      <text x="650" y="349" text-anchor="middle" fill="#9ca3af" font-size="10">Docker image storage</text>
+
+      <!-- Connections: AI API → Gemini -->
+      <path d="M 348 270 Q 370 270 392 152" stroke="#d1d5db" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-sm)"/>
+      <!-- AI API → Langfuse -->
+      <path d="M 348 280 Q 380 280 570 152" stroke="#d1d5db" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-sm)"/>
+      <!-- Backends ← Secret Manager -->
+      <path d="M 392 240 Q 360 240 348 290" stroke="#d1d5db" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-sm)"/>
+
+      <!-- Synthetic Data generator -->
+      <rect x="392" y="390" width="338" height="60" rx="6" fill="#fff" stroke="#d1d5db"/>
+      <text x="561" y="412" text-anchor="middle" font-weight="700" font-size="12">Synthetic Data Generator</text>
+      <text x="561" y="428" text-anchor="middle" fill="#6b7280" font-size="10">CTGAN · 434 Amazon products · Python CLI</text>
+      <text x="561" y="444" text-anchor="middle" fill="#9ca3af" font-size="10">Writes to BigQuery  ·  Images → Cloud Storage</text>
+
+      <!-- Data gen → BigQuery -->
+      <path d="M 392 420 Q 180 455 165 450" stroke="#d1d5db" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#arr-sm)"/>
+
+      <!-- Markers -->
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#9ca3af"/>
+        </marker>
+        <marker id="arr-sm" markerWidth="6" markerHeight="6" refX="5" refY="2.5" orient="auto">
+          <path d="M0,0 L0,5 L6,2.5 z" fill="#c4c9d4"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- ── Themed architecture diagram ── -->
+  <h3 style="margin-top:2rem;">Architecture — themed view</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 760 530" width="100%" style="font-family:'IBM Plex Mono','Poppins',monospace;font-size:12px;">
+      <defs>
+        <marker id="th-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#674EA7"/>
+        </marker>
+        <marker id="th-arr-sm" markerWidth="6" markerHeight="6" refX="5" refY="2.5" orient="auto">
+          <path d="M0,0 L0,5 L6,2.5 z" fill="#9B8DC4"/>
+        </marker>
+        <filter id="th-shadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0C0A9E" flood-opacity="0.07"/>
+        </filter>
+      </defs>
+
+      <!-- SVG background -->
+      <rect x="0" y="0" width="760" height="530" rx="12" fill="#F5F8FF"/>
+
+      <!-- ══ Users ══ -->
+      <rect x="10" y="12" width="110" height="44" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="65" y="30" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">End User</text>
+      <text x="65" y="46" text-anchor="middle" fill="#4A5568" font-size="10">Browser</text>
+
+      <rect x="140" y="12" width="110" height="44" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="195" y="30" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Admin</text>
+      <text x="195" y="46" text-anchor="middle" fill="#4A5568" font-size="10">/admin panel</text>
+
+      <!-- ══ Frontend tier ══ -->
+      <rect x="8" y="102" width="340" height="14" rx="3" fill="#E9E8FF"/>
+      <text x="178" y="113" text-anchor="middle" fill="#0C0A9E" font-size="9" font-weight="700" letter-spacing="1">FRONTEND  ·  Google Cloud Run</text>
+
+      <rect x="10" y="124" width="155" height="60" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="87" y="144" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Ecommerce Frontend</text>
+      <text x="87" y="160" text-anchor="middle" fill="#4A5568" font-size="10">Next.js 14 · App Router</text>
+      <text x="87" y="175" text-anchor="middle" fill="#674EA7" font-size="10">:3000  ecommerce-web</text>
+
+      <rect x="193" y="124" width="155" height="60" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="270" y="144" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">AI Assistant Frontend</text>
+      <text x="270" y="160" text-anchor="middle" fill="#4A5568" font-size="10">Next.js 14 · SSE client</text>
+      <text x="270" y="175" text-anchor="middle" fill="#674EA7" font-size="10">:3001  ai-web</text>
+
+      <!-- arrows user→frontend -->
+      <line x1="65" y1="56" x2="65" y2="124" stroke="#674EA7" stroke-width="1.5" marker-end="url(#th-arr)"/>
+      <line x1="195" y1="56" x2="195" y2="124" stroke="#674EA7" stroke-width="1.5" marker-end="url(#th-arr)"/>
+
+      <!-- ══ Backend tier ══ -->
+      <rect x="8" y="234" width="340" height="14" rx="3" fill="#E9E8FF"/>
+      <text x="178" y="245" text-anchor="middle" fill="#0C0A9E" font-size="9" font-weight="700" letter-spacing="1">BACKEND  ·  Google Cloud Run</text>
+
+      <rect x="10" y="256" width="155" height="60" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="87" y="276" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Ecommerce API</text>
+      <text x="87" y="292" text-anchor="middle" fill="#4A5568" font-size="10">FastAPI · Pydantic v2</text>
+      <text x="87" y="307" text-anchor="middle" fill="#674EA7" font-size="10">:8000  ecommerce-api</text>
+
+      <!-- AI API box — slightly tinted to call out the AI service -->
+      <rect x="193" y="256" width="155" height="60" rx="7" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="270" y="276" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">AI API</text>
+      <text x="270" y="292" text-anchor="middle" fill="#4A5568" font-size="10">FastAPI · Google ADK</text>
+      <text x="270" y="307" text-anchor="middle" fill="#674EA7" font-size="10">:8001  ai-api</text>
+
+      <!-- arrows frontend→backend -->
+      <line x1="87" y1="184" x2="87" y2="256" stroke="#674EA7" stroke-width="1.5" marker-end="url(#th-arr)"/>
+      <line x1="270" y1="184" x2="270" y2="256" stroke="#674EA7" stroke-width="1.5" marker-end="url(#th-arr)"/>
+      <!-- ai-api → ecommerce-api (dashed) -->
+      <path d="M 193 284 Q 160 284 165 284" stroke="#9B8DC4" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#th-arr-sm)"/>
+
+      <!-- ══ Data tier ══ -->
+      <rect x="8" y="370" width="340" height="14" rx="3" fill="#E9E8FF"/>
+      <text x="178" y="381" text-anchor="middle" fill="#0C0A9E" font-size="9" font-weight="700" letter-spacing="1">DATA  ·  Google Cloud</text>
+
+      <rect x="10" y="392" width="155" height="60" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="87" y="414" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">BigQuery</text>
+      <text x="87" y="430" text-anchor="middle" fill="#4A5568" font-size="10">syncartiq_ecommerce</text>
+      <text x="87" y="446" text-anchor="middle" fill="#674EA7" font-size="10">14 tables · asia-south1</text>
+
+      <rect x="193" y="392" width="155" height="60" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="270" y="414" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Cloud Storage</text>
+      <text x="270" y="430" text-anchor="middle" fill="#4A5568" font-size="10">syncartiq-product-images</text>
+      <text x="270" y="446" text-anchor="middle" fill="#674EA7" font-size="10">Public image URLs</text>
+
+      <!-- arrows backend→data -->
+      <line x1="87" y1="316" x2="87" y2="392" stroke="#674EA7" stroke-width="1.5" marker-end="url(#th-arr)"/>
+      <line x1="270" y1="316" x2="270" y2="392" stroke="#674EA7" stroke-width="1.5" marker-end="url(#th-arr)"/>
+
+      <!-- ══ External services ══ -->
+      <rect x="390" y="102" width="360" height="14" rx="3" fill="#E9E8FF"/>
+      <text x="570" y="113" text-anchor="middle" fill="#0C0A9E" font-size="9" font-weight="700" letter-spacing="1">EXTERNAL &amp; SUPPORTING SERVICES</text>
+
+      <!-- Gemini — AI tinted -->
+      <rect x="392" y="124" width="160" height="60" rx="7" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="472" y="144" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Google Gemini API</text>
+      <text x="472" y="160" text-anchor="middle" fill="#4A5568" font-size="10">gemini-2.5-flash</text>
+      <text x="472" y="175" text-anchor="middle" fill="#674EA7" font-size="10">LLM inference</text>
+
+      <!-- Langfuse — AI tinted -->
+      <rect x="570" y="124" width="160" height="60" rx="7" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="650" y="144" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Langfuse</text>
+      <text x="650" y="160" text-anchor="middle" fill="#4A5568" font-size="10">cloud.langfuse.com</text>
+      <text x="650" y="175" text-anchor="middle" fill="#674EA7" font-size="10">AI observability &amp; tracing</text>
+
+      <!-- Secret Manager -->
+      <rect x="392" y="212" width="160" height="60" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="472" y="232" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Secret Manager</text>
+      <text x="472" y="248" text-anchor="middle" fill="#4A5568" font-size="10">JWT · OAuth · API keys</text>
+      <text x="472" y="263" text-anchor="middle" fill="#674EA7" font-size="10">5 secrets</text>
+
+      <!-- Google OAuth -->
+      <rect x="570" y="212" width="160" height="60" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="650" y="232" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Google OAuth 2.0</text>
+      <text x="650" y="248" text-anchor="middle" fill="#4A5568" font-size="10">Identity Services</text>
+      <text x="650" y="263" text-anchor="middle" fill="#674EA7" font-size="10">Social login</text>
+
+      <!-- Cloud Build -->
+      <rect x="392" y="300" width="160" height="60" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="472" y="320" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Cloud Build</text>
+      <text x="472" y="336" text-anchor="middle" fill="#4A5568" font-size="10">Container image builds</text>
+      <text x="472" y="351" text-anchor="middle" fill="#674EA7" font-size="10">No local Docker needed</text>
+
+      <!-- Artifact Registry -->
+      <rect x="570" y="300" width="160" height="60" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="650" y="320" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Artifact Registry</text>
+      <text x="650" y="336" text-anchor="middle" fill="#4A5568" font-size="10">asia-south1-docker.pkg.dev</text>
+      <text x="650" y="351" text-anchor="middle" fill="#674EA7" font-size="10">Docker image storage</text>
+
+      <!-- Connections to external services -->
+      <path d="M 348 272 Q 370 272 392 154" stroke="#9B8DC4" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#th-arr-sm)"/>
+      <path d="M 348 282 Q 380 282 570 154" stroke="#9B8DC4" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#th-arr-sm)"/>
+      <path d="M 392 242 Q 360 242 348 292" stroke="#9B8DC4" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#th-arr-sm)"/>
+
+      <!-- Synthetic Data Generator -->
+      <rect x="392" y="392" width="338" height="60" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#th-shadow)"/>
+      <text x="561" y="414" text-anchor="middle" font-weight="700" font-size="11" fill="#0C0A9E">Synthetic Data Generator</text>
+      <text x="561" y="430" text-anchor="middle" fill="#4A5568" font-size="10">CTGAN · 434 Amazon products · Python CLI</text>
+      <text x="561" y="446" text-anchor="middle" fill="#674EA7" font-size="10">Writes to BigQuery  ·  Images → Cloud Storage</text>
+
+      <path d="M 392 422 Q 180 457 165 452" stroke="#9B8DC4" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#th-arr-sm)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ── Data Flow ── -->
+<section id="dataflow">
+  <h2>Data Flow Diagrams</h2>
+
+  <h3>Storefront request (e.g. Add to Cart)</h3>
+  <div class="diagram">
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>Browser → Ecommerce Frontend (Next.js :3000)</strong>
+          <span>User clicks "Add to Cart" on a product page. React calls <code>cartApi.addItem()</code> in <code>lib/api.ts</code>.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>Frontend → Ecommerce API (FastAPI :8000)</strong>
+          <span><code>POST /api/v1/cart/items</code> with <code>Authorization: Bearer &lt;JWT&gt;</code>. Axios sends the request.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>FastAPI → Security (JWT validation)</strong>
+          <span><code>get_current_user()</code> dependency verifies the token using the shared <code>JWT_SECRET</code>.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>FastAPI → BigQuery</strong>
+          <span><code>CartRepository.add_item()</code> runs a parameterised INSERT into <code>syncartiq_ecommerce.cart_items</code>.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>Response → Frontend → CartContext</strong>
+          <span>JSON response updates <code>CartContext</code> in React; the navbar badge re-renders with the new item count.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>AI chat request (e.g. "Restock my pantry")</h3>
+  <div class="diagram">
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>Browser → AI Frontend or Ecommerce chat drawer</strong>
+          <span>User types a message. The frontend calls <code>POST /ai/chat</code> with the JWT and <code>source</code> field.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>AI API → Langfuse (trace open)</strong>
+          <span><code>observability.trace_turn()</code> opens an agent span + generation span in Langfuse.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>AI API → Google ADK Orchestrator</strong>
+          <span><code>Runner.run_async()</code> passes the message to the root <code>LlmAgent</code>. ADK calls Gemini 2.5 Flash.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>ADK → Tools (BigQuery + Ecommerce API)</strong>
+          <span>Orchestrator calls FunctionTool closures directly. BigQuery tools fetch orders, replenishment, trending, and product data; ecommerce API tools mutate cart and checkout state.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>AI API → Browser (SSE stream)</strong>
+          <span>Each ADK event is serialised as <code>data: {"type":"chunk","content":"…"}</code>. Final event is <code>{"type":"done"}</code>.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>Frontend → CartContext.refreshCart()</strong>
+          <span>After stream completes, <code>refreshCart()</code> re-fetches <code>GET /api/v1/cart</code> so the navbar count stays accurate.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>AI API → Langfuse (trace close)</strong>
+          <span><code>turn.finish()</code> ends all open spans and calls <code>lf.flush()</code>. Trace visible in Langfuse dashboard.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Synthetic data pipeline (seed production DB)</h3>
+  <div class="diagram">
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>CLI → CatalogPipeline (<code>--mode catalog</code>)</strong>
+          <span>Reads 434 products from <code>amazon_product_images.csv</code>. Infers category per product via keyword rules.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>CTGAN training (products + reviews)</strong>
+          <span>Seed DataFrames are built from statistical distributions. CTGAN trains for 100 epochs and pickles model to <code>trained_models/gan/</code>.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>Price &amp; stock sampling</strong>
+          <span>Per-category log-normal (price) and beta (stock) distributions produce realistic numeric attributes for each product.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>Image resolver → Amazon CDN → Cloud Storage</strong>
+          <span><code>image_resolver.get_image_url()</code> downloads each Amazon image and uploads to <code>syncartiq-product-images</code> GCS bucket.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>OrderPipeline (<code>--mode orders</code>)</strong>
+          <span>Generates 20 synthetic customers, addresses, 3 000–4 000 orders (status: 70% delivered / 15% cancelled / 10% returned / 5% partial), and order items.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>BigQueryLoader → <code>synthetic_fmcg_gan</code></strong>
+          <span>All generated rows are bulk-loaded (drop &amp; recreate tables) to the staging dataset.</span>
+        </div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-content">
+          <strong>ProductionSyncPipeline (<code>--mode sync</code>)</strong>
+          <span>Copies all tables from <code>synthetic_fmcg_gan</code> → <code>syncartiq_ecommerce</code>. Storefront is immediately populated.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Integration Diagram ── -->
+<section id="integration">
+  <h2>Service Integration</h2>
+  <p>All inter-service calls use HTTPS. The JWT secret is shared between ecommerce-api and ai-api — tokens minted by one are valid in the other.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 340" width="100%" style="font-family:'Inter',sans-serif;font-size:12px;">
+      <defs>
+        <marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#9ca3af"/>
+        </marker>
+      </defs>
+
+      <!-- Ecommerce Frontend -->
+      <rect x="10" y="10" width="170" height="70" rx="8" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+      <text x="95" y="34" text-anchor="middle" font-weight="700" font-size="13">Ecommerce Frontend</text>
+      <text x="95" y="51" text-anchor="middle" fill="#6b7280" font-size="10">Next.js :3000</text>
+      <text x="95" y="67" text-anchor="middle" fill="#9ca3af" font-size="10">AuthContext · CartContext</text>
+
+      <!-- Ecommerce API -->
+      <rect x="270" y="10" width="170" height="70" rx="8" fill="#fff" stroke="#1a1a1a" stroke-width="1.5"/>
+      <text x="355" y="34" text-anchor="middle" font-weight="700" font-size="13">Ecommerce API</text>
+      <text x="355" y="51" text-anchor="middle" fill="#6b7280" font-size="10">FastAPI :8000</text>
+      <text x="355" y="67" text-anchor="middle" fill="#9ca3af" font-size="10">10 router groups · BigQuery</text>
+
+      <!-- AI Frontend -->
+      <rect x="10" y="200" width="170" height="70" rx="8" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+      <text x="95" y="224" text-anchor="middle" font-weight="700" font-size="13">AI Frontend</text>
+      <text x="95" y="241" text-anchor="middle" fill="#6b7280" font-size="10">Next.js :3001</text>
+      <text x="95" y="257" text-anchor="middle" fill="#9ca3af" font-size="10">SSE client · Auth context</text>
+
+      <!-- AI API -->
+      <rect x="270" y="200" width="170" height="70" rx="8" fill="#fff" stroke="#d1d5db" stroke-width="1.5"/>
+      <text x="355" y="224" text-anchor="middle" font-weight="700" font-size="13">AI API</text>
+      <text x="355" y="241" text-anchor="middle" fill="#6b7280" font-size="10">FastAPI + ADK :8001</text>
+      <text x="355" y="257" text-anchor="middle" fill="#9ca3af" font-size="10">7 agents · SSE stream</text>
+
+      <!-- BigQuery -->
+      <rect x="530" y="80" width="160" height="60" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+      <text x="610" y="106" text-anchor="middle" font-weight="700" font-size="13">BigQuery</text>
+      <text x="610" y="123" text-anchor="middle" fill="#6b7280" font-size="10">syncartiq_ecommerce</text>
+      <text x="610" y="138" text-anchor="middle" fill="#9ca3af" font-size="10">14 tables</text>
+
+      <!-- Gemini -->
+      <rect x="530" y="180" width="160" height="60" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+      <text x="610" y="206" text-anchor="middle" font-weight="700" font-size="13">Gemini 2.5 Flash</text>
+      <text x="610" y="223" text-anchor="middle" fill="#6b7280" font-size="10">Google Gemini API</text>
+      <text x="610" y="238" text-anchor="middle" fill="#9ca3af" font-size="10">LLM inference</text>
+
+      <!-- Langfuse -->
+      <rect x="530" y="270" width="160" height="55" rx="8" fill="#f9fafb" stroke="#d1d5db"/>
+      <text x="610" y="296" text-anchor="middle" font-weight="700" font-size="13">Langfuse</text>
+      <text x="610" y="313" text-anchor="middle" fill="#9ca3af" font-size="10">AI observability</text>
+
+      <!-- ── Arrows ── -->
+      <!-- Ecom Frontend → Ecom API -->
+      <line x1="180" y1="45" x2="270" y2="45" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="225" y="40" text-anchor="middle" fill="#6b7280" font-size="9">REST / JWT</text>
+
+      <!-- AI Frontend → Ecom API (auth) -->
+      <path d="M 180 215 Q 230 215 270 215" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#a2)"/>
+      <text x="225" y="210" text-anchor="middle" fill="#9ca3af" font-size="9">auth only</text>
+
+      <!-- AI Frontend → AI API -->
+      <line x1="180" y1="240" x2="270" y2="240" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="225" y="235" text-anchor="middle" fill="#6b7280" font-size="9">SSE / JWT</text>
+
+      <!-- AI API → Ecom API (tools) -->
+      <path d="M 355 200 Q 355 170 355 80" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#a2)"/>
+      <text x="370" y="140" fill="#9ca3af" font-size="9">cart &amp; checkout tools</text>
+
+      <!-- Ecom API → BigQuery -->
+      <line x1="440" y1="45" x2="530" y2="105" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="490" y="68" fill="#9ca3af" font-size="9">BQ SDK</text>
+
+      <!-- AI API → BigQuery -->
+      <line x1="440" y1="235" x2="530" y2="130" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="482" y="198" fill="#9ca3af" font-size="9">BigQuery tools</text>
+
+      <!-- AI API → Gemini -->
+      <line x1="440" y1="250" x2="530" y2="215" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#a2)"/>
+      <text x="496" y="242" fill="#9ca3af" font-size="9">ADK</text>
+
+      <!-- AI API → Langfuse -->
+      <line x1="440" y1="265" x2="530" y2="285" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4,3" fill="none" marker-end="url(#a2)"/>
+      <text x="488" y="282" fill="#9ca3af" font-size="9">traces</text>
+
+      <!-- Shared JWT label -->
+      <rect x="195" y="115" width="145" height="30" rx="4" fill="#f3f4f6" stroke="#e5e7eb"/>
+      <text x="267" y="128" text-anchor="middle" fill="#4b5563" font-size="10" font-weight="600">Shared JWT_SECRET</text>
+      <text x="267" y="141" text-anchor="middle" fill="#9ca3af" font-size="9">ecommerce-api ↔ ai-api</text>
+    </svg>
+  </div>
+
+  <h3>Authentication flow</h3>
+  <p>Both ecommerce-api and ai-api share the same <code>JWT_SECRET</code>. A token issued by ecommerce-api on login is accepted directly by ai-api for authenticated chat sessions — no token exchange needed.</p>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Call</th><th>From</th><th>To</th><th>Auth</th><th>Protocol</th></tr>
+      <tr><td>Product browsing, cart, checkout</td><td>Ecommerce Frontend</td><td>Ecommerce API</td><td>JWT Bearer</td><td>REST / HTTPS</td></tr>
+      <tr><td>AI chat streaming</td><td>AI Frontend &amp; Ecommerce chatbot drawer</td><td>AI API</td><td>JWT Bearer or user_id</td><td>SSE / HTTPS</td></tr>
+      <tr><td>AI chat auth verification</td><td>AI Frontend</td><td>Ecommerce API</td><td>JWT Bearer</td><td>REST / HTTPS</td></tr>
+      <tr><td>Cart/checkout mutations</td><td>AI API (tool calls)</td><td>Ecommerce API</td><td>JWT Bearer</td><td>REST / HTTPS</td></tr>
+      <tr><td>Order &amp; replenishment data</td><td>AI API (tool calls)</td><td>BigQuery</td><td>Service Account</td><td>BQ SDK</td></tr>
+      <tr><td>LLM inference</td><td>AI API (ADK)</td><td>Gemini API</td><td>GOOGLE_API_KEY</td><td>HTTPS</td></tr>
+      <tr><td>Tracing</td><td>AI API</td><td>Langfuse</td><td>LANGFUSE_*_KEY</td><td>HTTPS</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── JWT Auth Flow ── -->
+<section id="jwt-flow">
+  <h2>JWT Authentication Flow</h2>
+  <p>All authenticated requests across the platform use HS256 JWTs. The ecommerce-api is the sole issuer. Because ai-api shares the same <code>JWT_SECRET</code>, it validates tokens locally without any roundtrip to ecommerce-api.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 420" width="100%" style="font-family:'IBM Plex Mono','Poppins',monospace;font-size:12px;">
+      <defs>
+        <marker id="jw" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#674EA7"/>
+        </marker>
+        <filter id="jw-sh" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0C0A9E" flood-opacity="0.07"/>
+        </filter>
+      </defs>
+
+      <rect x="0" y="0" width="720" height="420" rx="10" fill="#F5F8FF"/>
+
+      <!-- ── Actors ── -->
+      <rect x="10" y="10" width="110" height="44" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#jw-sh)"/>
+      <text x="65" y="29" text-anchor="middle" font-weight="700" font-size="12" fill="#0C0A9E">Browser</text>
+      <text x="65" y="46" text-anchor="middle" fill="#4A5568" font-size="10">AuthContext · localStorage</text>
+
+      <rect x="200" y="10" width="140" height="44" rx="7" fill="#FFFFFF" stroke="#0C0A9E" stroke-width="1.5" filter="url(#jw-sh)"/>
+      <text x="270" y="29" text-anchor="middle" font-weight="700" font-size="12" fill="#0C0A9E">Ecommerce API</text>
+      <text x="270" y="46" text-anchor="middle" fill="#674EA7" font-size="10">:8000  JWT issuer</text>
+
+      <rect x="420" y="10" width="130" height="44" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#jw-sh)"/>
+      <text x="485" y="29" text-anchor="middle" font-weight="700" font-size="12" fill="#0C0A9E">Google OAuth</text>
+      <text x="485" y="46" text-anchor="middle" fill="#4A5568" font-size="10">Identity Services</text>
+
+      <rect x="580" y="10" width="130" height="44" rx="7" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#jw-sh)"/>
+      <text x="645" y="29" text-anchor="middle" font-weight="700" font-size="12" fill="#0C0A9E">AI API</text>
+      <text x="645" y="46" text-anchor="middle" fill="#674EA7" font-size="10">:8001  JWT validator</text>
+
+      <!-- ── Lifelines ── -->
+      <line x1="65"  y1="54" x2="65"  y2="410" stroke="#D9DDF2" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="270" y1="54" x2="270" y2="410" stroke="#D9DDF2" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="485" y1="54" x2="485" y2="410" stroke="#D9DDF2" stroke-width="1" stroke-dasharray="4,3"/>
+      <line x1="645" y1="54" x2="645" y2="410" stroke="#D9DDF2" stroke-width="1" stroke-dasharray="4,3"/>
+
+      <!-- PATH A -->
+      <text x="10" y="90" fill="#674EA7" font-size="10" font-weight="700" letter-spacing="0.5">PATH A — Email / Password</text>
+
+      <line x1="65" y1="100" x2="260" y2="100" stroke="#0C0A9E" stroke-width="1.5" marker-end="url(#jw)"/>
+      <text x="160" y="96" text-anchor="middle" fill="#0C0A9E" font-size="10">POST /auth/login  {email, password}</text>
+
+      <rect x="222" y="108" width="96" height="20" rx="4" fill="#E9E8FF" stroke="#D9DDF2"/>
+      <text x="270" y="121" text-anchor="middle" fill="#4A5568" font-size="10">verify bcrypt hash</text>
+
+      <rect x="222" y="134" width="96" height="20" rx="4" fill="#E9E8FF" stroke="#D9DDF2"/>
+      <text x="270" y="147" text-anchor="middle" fill="#4A5568" font-size="10">sign JWT (HS256)</text>
+
+      <line x1="260" y1="162" x2="75" y2="162" stroke="#0C0A9E" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#jw)"/>
+      <text x="160" y="158" text-anchor="middle" fill="#0C0A9E" font-size="10">200  {access_token, user}</text>
+
+      <rect x="10" y="170" width="110" height="20" rx="4" fill="#E9E8FF" stroke="#D9DDF2"/>
+      <text x="65" y="183" text-anchor="middle" fill="#4A5568" font-size="10">store in AuthContext</text>
+
+      <!-- PATH B -->
+      <text x="10" y="216" fill="#674EA7" font-size="10" font-weight="700" letter-spacing="0.5">PATH B — Google OAuth</text>
+
+      <line x1="65" y1="226" x2="475" y2="226" stroke="#0C0A9E" stroke-width="1.5" marker-end="url(#jw)"/>
+      <text x="270" y="222" text-anchor="middle" fill="#0C0A9E" font-size="10">Google Identity Services popup</text>
+
+      <line x1="475" y1="240" x2="75" y2="240" stroke="#0C0A9E" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#jw)"/>
+      <text x="270" y="236" text-anchor="middle" fill="#0C0A9E" font-size="10">id_token (Google-signed JWT)</text>
+
+      <line x1="65" y1="254" x2="260" y2="254" stroke="#0C0A9E" stroke-width="1.5" marker-end="url(#jw)"/>
+      <text x="160" y="250" text-anchor="middle" fill="#0C0A9E" font-size="10">POST /auth/google  {id_token}</text>
+
+      <rect x="207" y="260" width="125" height="20" rx="4" fill="#E9E8FF" stroke="#D9DDF2"/>
+      <text x="270" y="273" text-anchor="middle" fill="#4A5568" font-size="10">verify with Google → sign JWT</text>
+
+      <line x1="260" y1="286" x2="75" y2="286" stroke="#0C0A9E" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#jw)"/>
+      <text x="160" y="282" text-anchor="middle" fill="#0C0A9E" font-size="10">200  {access_token, user}</text>
+
+      <!-- PATH C -->
+      <text x="10" y="316" fill="#674EA7" font-size="10" font-weight="700" letter-spacing="0.5">PATH C — Authenticated Requests</text>
+
+      <line x1="65" y1="328" x2="260" y2="328" stroke="#0C0A9E" stroke-width="1.5" marker-end="url(#jw)"/>
+      <text x="160" y="324" text-anchor="middle" fill="#0C0A9E" font-size="10">Authorization: Bearer &lt;token&gt;</text>
+      <rect x="200" y="334" width="140" height="20" rx="4" fill="#E9E8FF" stroke="#D9DDF2"/>
+      <text x="270" y="347" text-anchor="middle" fill="#4A5568" font-size="10">decode + validate locally</text>
+
+      <line x1="65" y1="364" x2="635" y2="364" stroke="#0C0A9E" stroke-width="1.5" marker-end="url(#jw)"/>
+      <text x="352" y="360" text-anchor="middle" fill="#0C0A9E" font-size="10">Authorization: Bearer &lt;same token&gt;</text>
+      <rect x="578" y="370" width="134" height="20" rx="4" fill="#E9E8FF" stroke="#D9DDF2"/>
+      <text x="645" y="383" text-anchor="middle" fill="#4A5568" font-size="10">validate with shared JWT_SECRET</text>
+
+      <!-- Shared secret callout -->
+      <rect x="286" y="354" width="142" height="36" rx="6" fill="#FFFFFF" stroke="#674EA7" stroke-width="1.5"/>
+      <text x="357" y="368" text-anchor="middle" fill="#0C0A9E" font-size="9" font-weight="700">Shared JWT_SECRET</text>
+      <text x="357" y="381" text-anchor="middle" fill="#674EA7" font-size="9">No cross-service call needed</text>
+    </svg>
+  </div>
+
+  <div class="note">
+    <strong>Guest sessions:</strong> the AI chat also accepts a <code>user_id</code> field in the request body (no JWT required) for unauthenticated use. The frontend generates a random <code>anon_&lt;hex&gt;</code> ID in this case. Cart mutations are disabled for guest sessions.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ MODULES ════════════════════ -->
+
+<!-- ── Ecommerce Backend ── -->
+<section id="ecom-backend">
+  <h2>Ecommerce Backend</h2>
+  <p>FastAPI application serving all storefront and admin APIs. Uses Google BigQuery as the sole data store — no ORM, all queries are hand-written BigQuery StandardSQL.</p>
+
+  <div class="tree">backend/
+├── app/
+│   ├── main.py              # App init, CORS, router mounting, exception handler
+│   ├── config.py            # Pydantic BaseSettings (reads .env)
+│   ├── dependencies.py      # get_db(), get_current_user(), require_admin()
+│   ├── core/
+│   │   ├── bigquery_client.py   # Singleton BQ client
+│   │   ├── security.py          # JWT encode/decode, bcrypt
+│   │   └── oauth.py             # Google ID token verification
+│   ├── repositories/            # One file per domain — all SQL lives here
+│   │   ├── base_repository.py   # _run_query(), _table() helpers
+│   │   ├── admin_repository.py  # Dashboard stats + 4 analytics queries
+│   │   └── …user, cart, order, product, checkout, …
+│   ├── services/                # Business logic — orchestrates repositories
+│   └── routers/                 # HTTP handlers — thin, delegate to services
+│       ├── admin.py             # /admin/* (Basic Auth)
+│       ├── auth.py              # /auth/*
+│       ├── categories.py
+│       ├── products.py
+│       ├── search.py
+│       ├── cart.py
+│       ├── checkout.py
+│       ├── orders.py
+│       ├── account.py
+│       └── reference.py         # /shipping-methods, /payment-methods
+└── requirements.txt</div>
+
+  <h3>Router groups</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Prefix</th><th>Router</th><th>Key endpoints</th></tr>
+      <tr><td><code>/api/v1/auth</code></td><td>auth.py</td><td>register, login, google-oauth, me, forgot/reset password</td></tr>
+      <tr><td><code>/api/v1/categories</code></td><td>categories.py</td><td>list, get-by-slug</td></tr>
+      <tr><td><code>/api/v1/products</code></td><td>products.py</td><td>list (filterable), get-by-slug, reviews</td></tr>
+      <tr><td><code>/api/v1/search</code></td><td>search.py</td><td>full-text search with filters</td></tr>
+      <tr><td><code>/api/v1/cart</code></td><td>cart.py</td><td>get, add-item, update-item, remove-item, clear</td></tr>
+      <tr><td><code>/api/v1/checkout</code></td><td>checkout.py</td><td>create-session, set-address/method/payment, place-order</td></tr>
+      <tr><td><code>/api/v1/orders</code></td><td>orders.py</td><td>list, get-by-id</td></tr>
+      <tr><td><code>/api/v1/account</code></td><td>account.py</td><td>profile CRUD, addresses CRUD</td></tr>
+      <tr><td><code>/api/v1/admin</code></td><td>admin.py</td><td>dashboard, analytics, products CRUD, orders, customers</td></tr>
+    </table>
+  </div>
+
+  <h3>Admin analytics queries</h3>
+  <p><code>GET /api/v1/admin/analytics</code> runs four BigQuery queries in sequence and returns all results in one payload for the dashboard charts.</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Key</th><th>Query</th><th>Chart</th></tr>
+      <tr><td><code>monthly_revenue</code></td><td>Revenue + order count grouped by month, last 12 months</td><td>Grouped bar (dual axis)</td></tr>
+      <tr><td><code>order_status</code></td><td>Order count grouped by status</td><td>Donut (pie)</td></tr>
+      <tr><td><code>top_products</code></td><td>Top 10 products by revenue (non-cancelled orders)</td><td>Horizontal bar</td></tr>
+      <tr><td><code>category_revenue</code></td><td>Revenue by category name (top 8)</td><td>Donut (pie)</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── Ecommerce Frontend ── -->
+<section id="ecom-frontend">
+  <h2>Ecommerce Frontend</h2>
+  <p>Next.js 14 App Router application. All pages are client components except static shells. State is managed with React Context — no external state library.</p>
+
+  <div class="tree">frontend/src/
+├── app/
+│   ├── page.tsx                     # Homepage: hero, "Try Asking" carousel, trending
+│   ├── search/page.tsx              # Search results with filters
+│   ├── categories/[slug]/page.tsx   # Category product listing
+│   ├── products/[slug]/page.tsx     # Product detail + reviews
+│   ├── cart/page.tsx
+│   ├── checkout/                    # 5-step checkout flow
+│   │   ├── shipping/ delivery/ billing/ payment/ review/
+│   ├── payment/gateway/page.tsx     # Simulated payment + redirect
+│   ├── order-confirmation/[id]/
+│   ├── account/                     # Profile, addresses, order history
+│   └── admin/                       # Admin panel
+│       ├── page.tsx                 # Dashboard: KPI cards + 4 recharts charts
+│       ├── products/                # List, create, edit
+│       ├── orders/                  # List, detail, status update
+│       └── customers/               # List, create
+├── components/
+│   ├── layout/Navbar.tsx            # Sticky navbar, categories dropdown, cart badge
+│   ├── chatbot/
+│   │   ├── ChatbotIcon.tsx          # Floating button; listens for syncartiq:open-chat event
+│   │   ├── ChatbotDrawer.tsx        # SSE streaming chat; 8 suggestion chips; fenced block → card rendering
+│   │   └── cards/
+│   │       ├── ProductCards.tsx        # Product tiles (search / replenishment / trending)
+│   │       ├── AddressCards.tsx        # Shipping address selection
+│   │       ├── OrderSummaryCard.tsx    # Pre-payment order review
+│   │       ├── PaymentGatewayCard.tsx  # Inline UPI/COD payment (no redirect)
+│   │       ├── OrderHistoryCard.tsx    # Past orders with color-coded status badges
+│   │       └── CartCard.tsx            # Cart contents with totals and checkout link
+│   └── cart/MiniCart.tsx            # Slide-in cart drawer
+├── context/
+│   ├── AuthContext.tsx              # JWT storage, user state
+│   └── CartContext.tsx              # Cart state, itemCount, refreshCart()
+└── lib/
+    ├── api.ts                       # All public API calls (Axios)
+    ├── adminApi.ts                  # Admin API calls + analytics types
+    └── message-parser.ts           # Splits agent responses into text + typed card segments (6 block types)</div>
+
+  <h3>Key design patterns</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Pattern</th><th>Where</th><th>How</th></tr>
+      <tr><td>Cart sync after AI chat</td><td>ChatbotDrawer.tsx</td><td><code>refreshCart()</code> called in SSE <code>onComplete</code> callback</td></tr>
+      <tr><td>Homepage → Chat prompt</td><td>page.tsx + ChatbotIcon.tsx</td><td>Dispatches <code>syncartiq:open-chat</code> CustomEvent with <code>{ prompt }</code></td></tr>
+      <tr><td>Categories nav</td><td>Navbar.tsx</td><td>Fetches <code>GET /categories</code> once on mount; renders dropdown with outside-click close</td></tr>
+      <tr><td>Admin charts</td><td>admin/page.tsx</td><td>Recharts 3.x with dual-axis bar, donut, horizontal bar</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── Ecommerce Storefront Features ── -->
+<section id="ecom-storefront">
+  <h2>Storefront Features</h2>
+  <p>The ecommerce storefront is a Next.js 14 app targeting FMCG shoppers. It covers the full purchase journey — discovery, cart, checkout, and account management — and includes a floating AI assistant entry point on every page.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Feature</th><th>Description</th><th>Route</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Homepage</strong></td>
+          <td>Hero banner, featured products carousel, 9 FMCG category tiles, trust badges (Free Delivery, Easy Returns, Secure Payment, 24/7 Support)</td>
+          <td><code>/</code></td>
+        </tr>
+        <tr>
+          <td><strong>Product Catalog</strong></td>
+          <td>Browse all products with sidebar filters (availability, price range in ₹) and sort options (Newest, Price ↑↓, Rating)</td>
+          <td><code>/shop</code></td>
+        </tr>
+        <tr>
+          <td><strong>Category Pages</strong></td>
+          <td>Category-specific product grids with breadcrumb navigation; 9 categories (Groceries, Personal Care, Beverages, etc.)</td>
+          <td><code>/categories/[slug]</code></td>
+        </tr>
+        <tr>
+          <td><strong>Product Detail</strong></td>
+          <td>Product image, price + MRP + discount %, In Stock badge, quantity selector, Add-to-Cart, star ratings, reviews section</td>
+          <td><code>/products/[id]</code></td>
+        </tr>
+        <tr>
+          <td><strong>Global Search</strong></td>
+          <td>Full-text search by product name or brand from the header search bar; navigates to filtered catalog results</td>
+          <td>Header (all pages)</td>
+        </tr>
+        <tr>
+          <td><strong>Shopping Cart</strong></td>
+          <td>Line items with image, quantity ±, remove; subtotal; persistent per authenticated user; Checkout CTA</td>
+          <td><code>/cart</code></td>
+        </tr>
+        <tr>
+          <td><strong>5-Step Checkout</strong></td>
+          <td>Shipping address → Delivery method → Billing address → Payment method (UPI / COD / Card) → Review &amp; place order</td>
+          <td><code>/checkout</code></td>
+        </tr>
+        <tr>
+          <td><strong>Authentication</strong></td>
+          <td>Email/password sign-in &amp; registration with bcrypt; Google OAuth 2.0 one-click sign-in; JWT stored in AuthContext</td>
+          <td><code>/auth/login</code> · <code>/auth/register</code></td>
+        </tr>
+        <tr>
+          <td><strong>Order History</strong></td>
+          <td>Paginated list of past orders with status badge, item names, and grand total</td>
+          <td><code>/account/orders</code></td>
+        </tr>
+        <tr>
+          <td><strong>Saved Addresses</strong></td>
+          <td>Add, view, and set default delivery address; multiple addresses supported per account</td>
+          <td><code>/account/addresses</code></td>
+        </tr>
+        <tr>
+          <td><strong>Profile Management</strong></td>
+          <td>Edit first/last name, phone number, and marketing opt-in preferences</td>
+          <td><code>/account/profile</code></td>
+        </tr>
+        <tr>
+          <td><strong>AI Chat Entry</strong></td>
+          <td>Floating chat bubble (bottom-right) on every page; opens the standalone AI assistant in a new tab</td>
+          <td>All pages → <code>:3001</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Page screenshots</h3>
+  <div class="screenshot-grid">
+    <div class="screenshot-card">
+      <img src="screenshots/homepage.png" alt="SyncArtIQ Homepage" loading="lazy"/>
+      <div class="sc-caption">Homepage</div>
+      <div class="sc-sub">Hero banner · category tiles · featured products</div>
+    </div>
+    <div class="screenshot-card">
+      <img src="screenshots/product-listing.png" alt="Product Catalog" loading="lazy"/>
+      <div class="sc-caption">Product Catalog</div>
+      <div class="sc-sub">Filters sidebar · availability · price range · sort</div>
+    </div>
+    <div class="screenshot-card">
+      <img src="screenshots/product-detail.png" alt="Product Detail" loading="lazy"/>
+      <div class="sc-caption">Product Detail</div>
+      <div class="sc-sub">Price / MRP / discount · stock · Add-to-Cart · reviews</div>
+    </div>
+    <div class="screenshot-card">
+      <img src="screenshots/checkout.png" alt="Checkout — Payment Step" loading="lazy"/>
+      <div class="sc-caption">5-Step Checkout</div>
+      <div class="sc-sub">Payment method selection · UPI · COD · Card</div>
+    </div>
+    <div class="screenshot-card">
+      <img src="screenshots/signin.png" alt="Sign In" loading="lazy"/>
+      <div class="sc-caption">Authentication</div>
+      <div class="sc-sub">Email/password · Google OAuth 2.0 · JWT session</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Admin Console ── -->
+<section id="admin-console">
+  <h2>Admin Console</h2>
+  <p>The admin panel is accessible at <code>/admin</code> (requires admin credentials). It provides business analytics and full CRUD management over orders, products, and customers — all backed by live BigQuery data via the Ecommerce API.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Feature</th><th>Description</th><th>Route</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Analytics Dashboard</strong></td>
+          <td>KPI stat cards (total revenue, orders, customers, active products); daily revenue + order count dual-axis bar chart; order status breakdown donut chart — powered by Recharts</td>
+          <td><code>/admin</code></td>
+        </tr>
+        <tr>
+          <td><strong>Order Management</strong></td>
+          <td>Paginated order list with status filter (all / processing / shipped / delivered / cancelled); drill-down to full order detail with line items and customer info</td>
+          <td><code>/admin/orders</code> · <code>/admin/orders/[id]</code></td>
+        </tr>
+        <tr>
+          <td><strong>Product Management</strong></td>
+          <td>Full product catalog with search; create new product (name, brand, category, price, MRP, stock status, image URL, avg usage days); edit and deactivate existing products</td>
+          <td><code>/admin/products</code> · <code>/admin/products/new</code> · <code>/admin/products/[id]</code></td>
+        </tr>
+        <tr>
+          <td><strong>Customer Management</strong></td>
+          <td>Registered customer list with email, loyalty tier, join date, and account status</td>
+          <td><code>/admin/customers</code></td>
+        </tr>
+        <tr>
+          <td><strong>Admin Authentication</strong></td>
+          <td>Separate <code>/admin/login</code> gate; admin JWT checked on every protected admin route</td>
+          <td><code>/admin/login</code></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><strong>No screenshots available</strong> — the admin panel requires an authenticated admin session. Run the app locally at <code>http://localhost:3000/admin</code> to view the live dashboard and management pages.</div>
+</section>
+
+<!-- ── AI Web Application ── -->
+<section id="ai-webapp">
+  <h2>AI Web Application</h2>
+  <p>The standalone AI assistant frontend (port 3001) is a Next.js 14 chat interface for <strong>Aria</strong> — a conversational FMCG shopping assistant powered by Gemini 2.5 Flash and Google ADK. It communicates with the AI API over SSE and renders interactive UI cards inline in the chat stream.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Feature</th><th>Description</th><th>Where</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Streaming Chat</strong></td>
+          <td>Real-time SSE response streaming; typing indicator; message history preserved per session across page refreshes</td>
+          <td>Main chat pane</td>
+        </tr>
+        <tr>
+          <td><strong>Product Discovery</strong></td>
+          <td>"Find good toothpaste" → agent calls <code>search_products</code> → inline product cards with image, price, rating, Add-to-Cart button</td>
+          <td>Inline <code>product-cards</code> block</td>
+        </tr>
+        <tr>
+          <td><strong>Replenishment Sidebar</strong></td>
+          <td>On every page load, sidebar fetches <code>GET /ai/replenishment</code> and shows up to 5 overdue restock recommendations as product cards</td>
+          <td>Right sidebar panel</td>
+        </tr>
+        <tr>
+          <td><strong>Order History View</strong></td>
+          <td>"What did I order?" → renders interactive order-history cards with order number, status, items, and total inline in chat</td>
+          <td>Inline <code>order-history</code> block</td>
+        </tr>
+        <tr>
+          <td><strong>Cart View</strong></td>
+          <td>"Show my cart" → renders current cart items as a cart-view card with line items and subtotal</td>
+          <td>Inline <code>cart-view</code> block</td>
+        </tr>
+        <tr>
+          <td><strong>AI-Guided Checkout</strong></td>
+          <td>"Help me checkout" → agent silently runs all checkout tools → presents order-summary + payment-gateway card; user confirms and pays in-browser</td>
+          <td>Inline <code>order-summary</code> + <code>payment-gateway</code> blocks</td>
+        </tr>
+        <tr>
+          <td><strong>Address Selection</strong></td>
+          <td>When no default address is saved, agent fetches saved addresses and presents radio-button address cards for user selection</td>
+          <td>Inline <code>address-cards</code> block</td>
+        </tr>
+        <tr>
+          <td><strong>Trending &amp; Top-Rated</strong></td>
+          <td>"What's trending?" or "Best reviewed ghee" → product cards ranked by recent order count or review rating</td>
+          <td>Inline <code>product-cards</code> block</td>
+        </tr>
+        <tr>
+          <td><strong>Guest Mode</strong></td>
+          <td>Unauthenticated users can search and browse; cart mutations, orders, and checkout require sign-in (agent prompts gracefully)</td>
+          <td>All intents</td>
+        </tr>
+        <tr>
+          <td><strong>Langfuse Observability</strong></td>
+          <td>Every chat turn emits a Langfuse trace with AGENT / GENERATION / TOOL spans; disabled gracefully if keys are absent</td>
+          <td>cloud.langfuse.com</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><strong>No screenshots available</strong> — launch the AI assistant at <code>http://localhost:3001</code> and sign in with a seeded account to interact with Aria. The replenishment sidebar populates automatically on load.</div>
+</section>
+
+<!-- ── AI Backend ── -->
+<section id="ai-backend">
+  <h2>AI Assistant Backend</h2>
+  <p>FastAPI application wrapping a Google ADK multi-agent system. Chat responses are streamed over SSE. Every turn is traced in Langfuse using manually parsed ADK events — no OpenTelemetry instrumentor (avoids async-generator context issues with SSE).</p>
+
+  <div class="tree">backend/
+├── main.py              # FastAPI: /ai/chat, /ai/session, /ai/history, /ai/replenishment
+├── config.py            # Env loading
+├── session_manager.py   # ADK InMemorySessionService + JWT decode
+├── observability.py     # Langfuse v4 tracing (trace_turn context manager)
+├── agents/
+│   └── orchestrator.py          # Root LlmAgent — all tools registered directly as FunctionTool closures
+│                                # (captures app_user_id + jwt_token per session via closure)
+└── tools/
+    ├── bigquery_tools.py        # get_order_history, get_replenishment_recommendations,
+    │                            # get_trending_products, get_most_reviewed_products, search_products,
+    │                            # get_shipping_addresses, get_product_details
+    ├── ecommerce_api_tools.py   # get_cart, add/remove/update_cart_item, initiate_checkout,
+    │                            # get/set address/method, place_order, …
+    └── pii_tools.py             # mask_pii</div>
+
+  <h3>Intent routing (orchestrator prompt)</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Intent</th><th>Tool(s) called</th><th>UI output</th></tr>
+      <tr><td>"What did I order?" / order history</td><td><code>get_order_history</code></td><td><code>order-history</code> card block</td></tr>
+      <tr><td>"What should I restock?"</td><td><code>get_replenishment_recommendations</code></td><td><code>product-cards</code> block</td></tr>
+      <tr><td>"What's trending?" / popular products</td><td><code>get_trending_products</code></td><td><code>product-cards</code> block (max 5)</td></tr>
+      <tr><td>"Top-rated &lt;item&gt;" / best reviewed</td><td><code>get_most_reviewed_products</code></td><td><code>product-cards</code> block (max 5)</td></tr>
+      <tr><td>Product search</td><td><code>search_products</code></td><td><code>product-cards</code> block</td></tr>
+      <tr><td>"Show my cart"</td><td><code>get_cart</code></td><td><code>cart-view</code> card block</td></tr>
+      <tr><td>Cart add/remove/update</td><td><code>add_to_cart</code>, <code>remove_from_cart</code>, <code>update_cart_item_quantity</code></td><td>Text confirmation</td></tr>
+      <tr><td>Checkout (fast path)</td><td>apply defaults silently → <code>get_checkout_session</code></td><td><code>order-summary</code> + <code>payment-gateway</code> blocks</td></tr>
+      <tr><td>Checkout (guided path)</td><td>step-by-step address/method tools</td><td><code>address-cards</code> → <code>order-summary</code> + <code>payment-gateway</code></td></tr>
+    </table>
+  </div>
+
+  <h3>Langfuse observability</h3>
+  <p>Each chat turn produces three Langfuse spans:</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Span type</th><th>Name</th><th>Data captured</th></tr>
+      <tr><td>agent</td><td>chat_turn</td><td>user_id, session_id, input message, final response, source tag, latency</td></tr>
+      <tr><td>generation</td><td>adk_orchestrator</td><td>model name, input, output text</td></tr>
+      <tr><td>tool (one per call)</td><td>tool function name</td><td>arguments (input), response (output, truncated at 2 000 chars)</td></tr>
+    </table>
+  </div>
+  <div class="note">Tracing is silently disabled if <code>LANGFUSE_PUBLIC_KEY</code> or <code>LANGFUSE_SECRET_KEY</code> are absent — the chat API is unaffected.</div>
+</section>
+
+<!-- ── AI Chat Data Flow ── -->
+<section id="chat-dataflow">
+  <h2>AI Chat Data Flow</h2>
+  <p>End-to-end flow of a single chat turn — from user keystroke to rendered response. Four swim lanes track which system owns each step. The Langfuse trace bar at the bottom spans the entire turn.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 760 415" width="100%" style="font-family:'IBM Plex Mono','Poppins',monospace;">
+      <defs>
+        <marker id="cdf-arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#674EA7"/>
+        </marker>
+        <filter id="cdf-sh" x="-15%" y="-30%" width="130%" height="160%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0C0A9E" flood-opacity="0.08"/>
+        </filter>
+      </defs>
+
+      <!-- Background -->
+      <rect width="760" height="415" rx="12" fill="#F5F8FF" stroke="#D9DDF2" stroke-width="1"/>
+
+      <!-- Lane subtle tints -->
+      <rect x="1" y="44" width="188" height="370" fill="#EBF0FF" opacity="0.5"/>
+      <rect x="381" y="44" width="188" height="370" fill="#EEF0FF" opacity="0.6"/>
+
+      <!-- Lane vertical dividers -->
+      <line x1="190" y1="0" x2="190" y2="415" stroke="#D9DDF2" stroke-width="1"/>
+      <line x1="380" y1="0" x2="380" y2="415" stroke="#D9DDF2" stroke-width="1"/>
+      <line x1="570" y1="0" x2="570" y2="415" stroke="#D9DDF2" stroke-width="1"/>
+
+      <!-- Header bar -->
+      <rect x="0" y="0" width="760" height="44" rx="10" fill="#0C0A9E"/>
+      <rect x="0" y="28" width="760" height="16" fill="#0C0A9E"/>
+      <line x1="190" y1="6" x2="190" y2="38" stroke="#3A37C8" stroke-width="1"/>
+      <line x1="380" y1="6" x2="380" y2="38" stroke="#3A37C8" stroke-width="1"/>
+      <line x1="570" y1="6" x2="570" y2="38" stroke="#3A37C8" stroke-width="1"/>
+      <text x="95"  y="20" text-anchor="middle" fill="white"   font-weight="700" font-size="11">Browser</text>
+      <text x="95"  y="36" text-anchor="middle" fill="#BFC8FF" font-size="9">Chat UI · Next.js :3001</text>
+      <text x="285" y="20" text-anchor="middle" fill="white"   font-weight="700" font-size="11">AI API</text>
+      <text x="285" y="36" text-anchor="middle" fill="#BFC8FF" font-size="9">FastAPI · :8001</text>
+      <text x="475" y="20" text-anchor="middle" fill="white"   font-weight="700" font-size="11">Orchestrator</text>
+      <text x="475" y="36" text-anchor="middle" fill="#BFC8FF" font-size="9">ADK · Gemini 2.5 Flash</text>
+      <text x="665" y="20" text-anchor="middle" fill="white"   font-weight="700" font-size="11">Tools Layer</text>
+      <text x="665" y="36" text-anchor="middle" fill="#BFC8FF" font-size="9">BigQuery · Ecommerce API</text>
+
+      <!-- ── ROW 1  y=58-100  ctr=79 ── -->
+      <rect x="12"  y="58" width="166" height="42" rx="8" fill="white"   stroke="#0C0A9E" stroke-width="1.5" filter="url(#cdf-sh)"/>
+      <text x="95"  y="75" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">User types message</text>
+      <text x="95"  y="91" text-anchor="middle" fill="#4A5568" font-size="9">chat input submitted</text>
+      <line x1="178" y1="79" x2="200" y2="79" stroke="#674EA7" stroke-width="1.5" marker-end="url(#cdf-arr)"/>
+      <text x="189" y="74" text-anchor="middle" fill="#674EA7" font-size="9">①</text>
+      <rect x="202" y="58" width="166" height="42" rx="8" fill="white"   stroke="#674EA7" stroke-width="1.5" filter="url(#cdf-sh)"/>
+      <text x="285" y="75" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">POST /ai/chat</text>
+      <text x="285" y="91" text-anchor="middle" fill="#4A5568" font-size="9">Authorization: Bearer &lt;JWT&gt;</text>
+
+      <!-- Connector FastAPI down -->
+      <line x1="285" y1="100" x2="285" y2="118" stroke="#C8D0E8" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+      <!-- ── ROW 2  y=118-160  ctr=139 ── -->
+      <rect x="202" y="118" width="166" height="42" rx="8" fill="#E9E8FF" stroke="#674EA7" stroke-width="1.5"/>
+      <text x="285" y="135" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">Validate JWT (HS256)</text>
+      <text x="285" y="151" text-anchor="middle" fill="#4A5568" font-size="9">resolve app_user_id</text>
+      <line x1="368" y1="139" x2="390" y2="139" stroke="#674EA7" stroke-width="1.5" marker-end="url(#cdf-arr)"/>
+      <text x="379" y="134" text-anchor="middle" fill="#674EA7" font-size="9">②</text>
+      <rect x="392" y="118" width="166" height="42" rx="8" fill="white"   stroke="#0C0A9E" stroke-width="1.5" filter="url(#cdf-sh)"/>
+      <text x="475" y="135" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">Fetch / create session</text>
+      <text x="475" y="151" text-anchor="middle" fill="#4A5568" font-size="9">InMemorySessionService</text>
+
+      <!-- Connector Orchestrator down -->
+      <line x1="475" y1="160" x2="475" y2="178" stroke="#C8D0E8" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+      <!-- ── ROW 3  y=178-220  ctr=199 ── -->
+      <rect x="392" y="178" width="166" height="42" rx="8" fill="#EEF0FF" stroke="#0C0A9E" stroke-width="2"/>
+      <text x="475" y="195" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">LlmAgent.run_async()</text>
+      <text x="475" y="211" text-anchor="middle" fill="#674EA7" font-size="9">classify intent · select tool</text>
+      <line x1="558" y1="199" x2="580" y2="199" stroke="#674EA7" stroke-width="1.5" marker-end="url(#cdf-arr)"/>
+      <text x="569" y="193" text-anchor="middle" fill="#674EA7" font-size="8.5">③ call</text>
+      <rect x="582" y="178" width="166" height="42" rx="8" fill="white"   stroke="#674EA7" stroke-width="1.5" filter="url(#cdf-sh)"/>
+      <text x="665" y="195" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">FunctionTool call</text>
+      <text x="665" y="211" text-anchor="middle" fill="#4A5568" font-size="9">BigQuery / Ecommerce API</text>
+
+      <!-- Connector Tools down -->
+      <line x1="665" y1="220" x2="665" y2="238" stroke="#C8D0E8" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+      <!-- ── ROW 4  y=238-280  ctr=259 ── -->
+      <rect x="582" y="238" width="166" height="42" rx="8" fill="#E9E8FF" stroke="#674EA7" stroke-width="1.5"/>
+      <text x="665" y="255" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">Query executed</text>
+      <text x="665" y="271" text-anchor="middle" fill="#4A5568" font-size="9">JSON result returned</text>
+      <line x1="582" y1="259" x2="560" y2="259" stroke="#674EA7" stroke-width="1.5" marker-end="url(#cdf-arr)"/>
+      <text x="571" y="253" text-anchor="middle" fill="#674EA7" font-size="8.5">④ result</text>
+      <rect x="392" y="238" width="166" height="42" rx="8" fill="#EEF0FF" stroke="#0C0A9E" stroke-width="2"/>
+      <text x="475" y="255" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">Gemini generates reply</text>
+      <text x="475" y="271" text-anchor="middle" fill="#674EA7" font-size="9">fenced blocks (JSON + text)</text>
+
+      <!-- Connector Orchestrator down -->
+      <line x1="475" y1="280" x2="475" y2="298" stroke="#C8D0E8" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+      <!-- ── ROW 5  y=298-340  ctr=319 ── -->
+      <rect x="392" y="298" width="166" height="42" rx="8" fill="#EEF0FF" stroke="#0C0A9E" stroke-width="1.5"/>
+      <text x="475" y="315" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">ADK events emitted</text>
+      <text x="475" y="331" text-anchor="middle" fill="#4A5568" font-size="9">text_delta / tool spans</text>
+      <line x1="392" y1="319" x2="370" y2="319" stroke="#674EA7" stroke-width="1.5" marker-end="url(#cdf-arr)"/>
+      <text x="381" y="313" text-anchor="middle" fill="#674EA7" font-size="9">⑤</text>
+      <rect x="202" y="298" width="166" height="42" rx="8" fill="white"   stroke="#674EA7" stroke-width="1.5" filter="url(#cdf-sh)"/>
+      <text x="285" y="315" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">SSE event stream</text>
+      <text x="285" y="331" text-anchor="middle" fill="#4A5568" font-size="9">parse events → chunks</text>
+      <line x1="202" y1="319" x2="180" y2="319" stroke="#674EA7" stroke-width="1.5" marker-end="url(#cdf-arr)"/>
+      <text x="191" y="313" text-anchor="middle" fill="#674EA7" font-size="9">⑥</text>
+      <rect x="12"  y="298" width="166" height="42" rx="8" fill="white"   stroke="#0C0A9E" stroke-width="1.5" filter="url(#cdf-sh)"/>
+      <text x="95"  y="315" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="10.5">Render response</text>
+      <text x="95"  y="331" text-anchor="middle" fill="#4A5568" font-size="9">text + card blocks (UI)</text>
+
+      <!-- ── Langfuse bar  y=356-402 ── -->
+      <rect x="12" y="356" width="736" height="46" rx="8" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5"/>
+      <text x="380" y="376" text-anchor="middle" fill="#0C0A9E" font-weight="700" font-size="11">Langfuse Observability — traces entire turn</text>
+      <text x="380" y="393" text-anchor="middle" fill="#674EA7" font-size="9.5">AGENT span (chat_turn)  →  GENERATION span (adk_orchestrator)  →  TOOL span(s) per FunctionTool call</text>
+    </svg>
+  </div>
+
+  <div class="table-wrap" style="margin-top:1.25rem;">
+    <table>
+      <tr><th>#</th><th>Step</th><th>Owner</th><th>Detail</th></tr>
+      <tr><td>①</td><td>User sends message</td><td>Browser</td><td>Chat input POSTed to <code>/ai/chat</code> with <code>Authorization: Bearer &lt;JWT&gt;</code></td></tr>
+      <tr><td>②</td><td>JWT validated</td><td>AI API (FastAPI)</td><td>HS256 signature verified; <code>app_user_id</code> extracted from claims</td></tr>
+      <tr><td>–</td><td>Session resolved</td><td>Orchestrator</td><td>Existing ADK session fetched or new one created via <code>InMemorySessionService</code></td></tr>
+      <tr><td>③</td><td>Tool call</td><td>Orchestrator → Tools</td><td>Gemini classifies intent; matching <code>FunctionTool</code> closure invoked (BigQuery or Ecommerce API)</td></tr>
+      <tr><td>④</td><td>Tool result</td><td>Tools → Orchestrator</td><td>JSON response returned to Gemini; model synthesises final reply with fenced card blocks</td></tr>
+      <tr><td>⑤</td><td>ADK events emitted</td><td>Orchestrator → AI API</td><td><code>text_delta</code> and tool-span events streamed back through the ADK runner</td></tr>
+      <tr><td>⑥</td><td>SSE → Browser</td><td>AI API → Browser</td><td>FastAPI parses ADK events, emits SSE chunks; React state drives streaming text + card renders</td></tr>
+      <tr><td>–</td><td>Langfuse trace</td><td>All layers</td><td>AGENT → GENERATION → TOOL span hierarchy written; silently skipped if keys absent</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── Agent Routing ── -->
+<section id="agent-routing">
+  <h2>Agent Routing &amp; Intent Detection</h2>
+  <p>The orchestrator is a single <code>LlmAgent</code> (Gemini 2.5 Flash). Its system prompt maps user intent phrases to specific <code>FunctionTool</code> calls and specifies which fenced block format to emit. There are no sub-agents — all tools are registered directly on the root agent as closures that capture <code>app_user_id</code> and <code>jwt_token</code>.</p>
+
+  <h3>Multi-Agent Design</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 760 500" width="100%" style="font-family:'IBM Plex Mono','Poppins',monospace;font-size:12px;">
+      <defs>
+        <marker id="ma-arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#674EA7"/>
+        </marker>
+        <marker id="ma-sm" markerWidth="6" markerHeight="6" refX="5" refY="2.5" orient="auto">
+          <path d="M0,0 L0,5 L6,2.5 z" fill="#9B8DC4"/>
+        </marker>
+        <filter id="ma-sh" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0C0A9E" flood-opacity="0.07"/>
+        </filter>
+      </defs>
+
+      <!-- Background -->
+      <rect x="0" y="0" width="760" height="500" rx="12" fill="#F5F8FF"/>
+
+      <!-- User Message -->
+      <rect x="290" y="10" width="180" height="48" rx="8" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#ma-sh)"/>
+      <text x="380" y="30" text-anchor="middle" font-weight="700" font-size="12" fill="#0C0A9E">User Message</text>
+      <text x="380" y="47" text-anchor="middle" fill="#4A5568" font-size="10">natural language input</text>
+
+      <line x1="380" y1="58" x2="380" y2="86" stroke="#674EA7" stroke-width="2" marker-end="url(#ma-arr)"/>
+
+      <!-- Orchestrator -->
+      <rect x="140" y="88" width="480" height="64" rx="8" fill="#FFFFFF" stroke="#0C0A9E" stroke-width="2" filter="url(#ma-sh)"/>
+      <text x="380" y="114" text-anchor="middle" font-weight="700" font-size="14" fill="#0C0A9E">Orchestrator</text>
+      <text x="380" y="131" text-anchor="middle" fill="#4A5568" font-size="10">Root LlmAgent  ·  Gemini 2.5 Flash  ·  Google ADK</text>
+      <text x="380" y="146" text-anchor="middle" fill="#674EA7" font-size="9.5">Single LlmAgent — all intents handled via FunctionTool closures</text>
+
+      <!-- Branch: orchestrator center → horizontal bar → sub-agent drops -->
+      <line x1="380" y1="152" x2="380" y2="184" stroke="#9B8DC4" stroke-width="1.5"/>
+      <line x1="88"  y1="184" x2="640" y2="184" stroke="#9B8DC4" stroke-width="1.5"/>
+      <line x1="88"  y1="184" x2="88"  y2="204" stroke="#9B8DC4" stroke-width="1.5" marker-end="url(#ma-sm)"/>
+      <line x1="261" y1="184" x2="261" y2="204" stroke="#9B8DC4" stroke-width="1.5" marker-end="url(#ma-sm)"/>
+      <line x1="435" y1="184" x2="435" y2="204" stroke="#9B8DC4" stroke-width="1.5" marker-end="url(#ma-sm)"/>
+      <line x1="640" y1="184" x2="640" y2="204" stroke="#9B8DC4" stroke-width="1.5" marker-end="url(#ma-sm)"/>
+
+      <!-- order_analyst: x=8, w=160, center=88 -->
+      <rect x="8" y="204" width="160" height="80" rx="7" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#ma-sh)"/>
+      <text x="88" y="226" text-anchor="middle" font-weight="700" font-size="10.5" fill="#0C0A9E">order_analyst</text>
+      <text x="88" y="242" text-anchor="middle" fill="#4A5568" font-size="9">"What did I order?"</text>
+      <text x="88" y="256" text-anchor="middle" fill="#4A5568" font-size="9">"Track my order"</text>
+      <text x="88" y="274" text-anchor="middle" fill="#674EA7" font-size="8.5">↳ get_order_history</text>
+
+      <!-- recommendation_agent: x=180, w=162, center=261 -->
+      <rect x="180" y="204" width="162" height="80" rx="7" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#ma-sh)"/>
+      <text x="261" y="226" text-anchor="middle" font-weight="700" font-size="10.5" fill="#0C0A9E">recommendation_agent</text>
+      <text x="261" y="242" text-anchor="middle" fill="#4A5568" font-size="9">"Find a good tea"</text>
+      <text x="261" y="256" text-anchor="middle" fill="#4A5568" font-size="9">"What should I restock?"</text>
+      <text x="261" y="274" text-anchor="middle" fill="#674EA7" font-size="8.5">↳ search / replenishment</text>
+
+      <!-- cart_agent: x=356, w=158, center=435 -->
+      <rect x="356" y="204" width="158" height="80" rx="7" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#ma-sh)"/>
+      <text x="435" y="226" text-anchor="middle" font-weight="700" font-size="10.5" fill="#0C0A9E">cart_agent</text>
+      <text x="435" y="242" text-anchor="middle" fill="#4A5568" font-size="9">"Add 2 Parle-G"</text>
+      <text x="435" y="256" text-anchor="middle" fill="#4A5568" font-size="9">"Remove the shampoo"</text>
+      <text x="435" y="274" text-anchor="middle" fill="#674EA7" font-size="8.5">↳ add / remove / update</text>
+
+      <!-- checkout_agent: x=528, w=224, center=640 -->
+      <rect x="528" y="204" width="224" height="80" rx="7" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#ma-sh)"/>
+      <text x="640" y="226" text-anchor="middle" font-weight="700" font-size="10.5" fill="#0C0A9E">checkout_agent</text>
+      <text x="640" y="242" text-anchor="middle" fill="#4A5568" font-size="9">"Help me checkout"</text>
+      <text x="640" y="256" text-anchor="middle" fill="#4A5568" font-size="9">"Place my order"</text>
+      <text x="640" y="274" text-anchor="middle" fill="#674EA7" font-size="8.5">↳ initiate / set / place</text>
+
+      <!-- checkout_agent branches to shipping + payment -->
+      <line x1="640" y1="284" x2="640" y2="308" stroke="#9B8DC4" stroke-width="1.5"/>
+      <line x1="582" y1="308" x2="700" y2="308" stroke="#9B8DC4" stroke-width="1.5"/>
+      <line x1="582" y1="308" x2="582" y2="326" stroke="#9B8DC4" stroke-width="1.5" marker-end="url(#ma-sm)"/>
+      <line x1="700" y1="308" x2="700" y2="326" stroke="#9B8DC4" stroke-width="1.5" marker-end="url(#ma-sm)"/>
+
+      <!-- shipping_agent: x=528, w=108, center=582 -->
+      <rect x="528" y="326" width="108" height="56" rx="6" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#ma-sh)"/>
+      <text x="582" y="347" text-anchor="middle" font-weight="700" font-size="10" fill="#0C0A9E">shipping_agent</text>
+      <text x="582" y="362" text-anchor="middle" fill="#4A5568" font-size="9">Select method</text>
+      <text x="582" y="375" text-anchor="middle" fill="#674EA7" font-size="8.5">↳ set_shipping_method</text>
+
+      <!-- payment_agent: x=646, w=108, center=700 -->
+      <rect x="646" y="326" width="108" height="56" rx="6" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#ma-sh)"/>
+      <text x="700" y="347" text-anchor="middle" font-weight="700" font-size="10" fill="#0C0A9E">payment_agent</text>
+      <text x="700" y="362" text-anchor="middle" fill="#4A5568" font-size="9">Confirm + place</text>
+      <text x="700" y="375" text-anchor="middle" fill="#674EA7" font-size="8.5">↳ place_order</text>
+
+      <!-- ── Tools section ── -->
+      <!-- BigQuery group: x=8, w=360 -->
+      <rect x="8"   y="402" width="360" height="90" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#ma-sh)"/>
+      <rect x="8"   y="402" width="360" height="22" rx="7" fill="#E9E8FF"/>
+      <rect x="8"   y="414" width="360" height="10" fill="#E9E8FF"/>
+      <text x="188" y="417" text-anchor="middle" font-weight="700" font-size="10" fill="#0C0A9E">TOOLS (BigQuery)</text>
+
+      <rect x="16"  y="432" width="148" height="20" rx="4" fill="#F5F8FF" stroke="#D9DDF2"/>
+      <text x="90"  y="445" text-anchor="middle" fill="#4A5568" font-size="8.5">get_order_history</text>
+      <rect x="172" y="432" width="188" height="20" rx="4" fill="#F5F8FF" stroke="#D9DDF2"/>
+      <text x="266" y="445" text-anchor="middle" fill="#4A5568" font-size="8.5">get_replenishment_recommendations</text>
+
+      <rect x="16"  y="458" width="148" height="20" rx="4" fill="#F5F8FF" stroke="#D9DDF2"/>
+      <text x="90"  y="471" text-anchor="middle" fill="#4A5568" font-size="8.5">get_order_status</text>
+      <rect x="172" y="458" width="148" height="20" rx="4" fill="#F5F8FF" stroke="#D9DDF2"/>
+      <text x="246" y="471" text-anchor="middle" fill="#4A5568" font-size="8.5">search_products</text>
+
+      <!-- Ecom API group: x=376, w=376 -->
+      <rect x="376" y="402" width="376" height="90" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5" filter="url(#ma-sh)"/>
+      <rect x="376" y="402" width="376" height="22" rx="7" fill="#E9E8FF"/>
+      <rect x="376" y="414" width="376" height="10" fill="#E9E8FF"/>
+      <text x="564" y="417" text-anchor="middle" font-weight="700" font-size="10" fill="#0C0A9E">TOOLS (Ecommerce API)</text>
+
+      <rect x="384" y="432" width="100" height="20" rx="4" fill="#F5F8FF" stroke="#D9DDF2"/>
+      <text x="434" y="445" text-anchor="middle" fill="#4A5568" font-size="8.5">add_to_cart</text>
+      <rect x="492" y="432" width="128" height="20" rx="4" fill="#F5F8FF" stroke="#D9DDF2"/>
+      <text x="556" y="445" text-anchor="middle" fill="#4A5568" font-size="8.5">remove_from_cart</text>
+      <rect x="628" y="432" width="116" height="20" rx="4" fill="#F5F8FF" stroke="#D9DDF2"/>
+      <text x="686" y="445" text-anchor="middle" fill="#4A5568" font-size="8.5">get_shipping_methods</text>
+
+      <rect x="384" y="458" width="100" height="20" rx="4" fill="#F5F8FF" stroke="#D9DDF2"/>
+      <text x="434" y="471" text-anchor="middle" fill="#4A5568" font-size="8.5">place_order</text>
+      <rect x="492" y="458" width="100" height="20" rx="4" fill="#F5F8FF" stroke="#D9DDF2"/>
+      <text x="542" y="471" text-anchor="middle" fill="#4A5568" font-size="8.5">get_cart</text>
+    </svg>
+  </div>
+
+  <h3>Intent routing table</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Intent</th><th>Example Trigger Phrases</th><th>Tool(s) Called</th><th>Output Card</th></tr>
+      <tr>
+        <td>Order history</td>
+        <td>"What did I order?", "Show my recent orders", "Track my order"</td>
+        <td><code>get_order_history(limit)</code></td>
+        <td><code>order-history</code></td>
+      </tr>
+      <tr>
+        <td>Replenishment</td>
+        <td>"What should I restock?", "What am I running low on?"</td>
+        <td><code>get_replenishment_recommendations()</code></td>
+        <td><code>product-cards</code></td>
+      </tr>
+      <tr>
+        <td>Trending products</td>
+        <td>"What's trending?", "What are others buying?", "Popular products"</td>
+        <td><code>get_trending_products(limit=5)</code></td>
+        <td><code>product-cards</code> (max 5)</td>
+      </tr>
+      <tr>
+        <td>Top-rated products</td>
+        <td>"Best reviewed chocolates", "Top-rated ghee", "Most popular tea"</td>
+        <td><code>get_most_reviewed_products(query, limit=5)</code></td>
+        <td><code>product-cards</code> (max 5)</td>
+      </tr>
+      <tr>
+        <td>Product search</td>
+        <td>"Find good toothpaste", "Show me cooking oils", "Search Parle-G"</td>
+        <td><code>search_products(query, category_name)</code></td>
+        <td><code>product-cards</code></td>
+      </tr>
+      <tr>
+        <td>View cart</td>
+        <td>"Show my cart", "What's in my cart?"</td>
+        <td><code>get_cart()</code></td>
+        <td><code>cart-view</code></td>
+      </tr>
+      <tr>
+        <td>Add to cart</td>
+        <td>"Add 2 Parle-G", "Put this ghee in my cart"</td>
+        <td><code>add_to_cart(product_id, sku, quantity)</code></td>
+        <td>Text confirmation</td>
+      </tr>
+      <tr>
+        <td>Remove / update cart</td>
+        <td>"Remove the shampoo", "Change ghee quantity to 3"</td>
+        <td><code>remove_from_cart(cart_item_id)</code> / <code>update_cart_item_quantity(cart_item_id, qty)</code></td>
+        <td>Text confirmation</td>
+      </tr>
+      <tr>
+        <td>Fast checkout</td>
+        <td>"Checkout", "Buy now", "Place my order" (saved defaults exist)</td>
+        <td><code>initiate_checkout</code> → <code>get_checkout_defaults</code> → <code>set_shipping_address</code> + <code>set_billing_address</code> + <code>set_shipping_method</code> + <code>set_payment_method</code> → <code>get_checkout_session</code></td>
+        <td><code>order-summary</code> + <code>payment-gateway</code></td>
+      </tr>
+      <tr>
+        <td>Guided checkout</td>
+        <td>"Checkout" (no saved defaults)</td>
+        <td><code>initiate_checkout</code> → <code>get_saved_addresses</code> → step-by-step <code>set_*</code> calls</td>
+        <td><code>address-cards</code> → <code>order-summary</code> + <code>payment-gateway</code></td>
+      </tr>
+      <tr>
+        <td>Guest user (any auth-required intent)</td>
+        <td>Orders, cart, checkout, replenishment</td>
+        <td>None — lightweight orchestrator only has <code>search_products</code></td>
+        <td>Text: "Please sign in first"</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note"><strong>Cart mutations are immediate</strong> — add/remove/update execute without asking "Are you sure?". Only the final <code>place_order</code> call is a human-gated action, completed by the browser via <code>PaymentGatewayCard</code> — the agent never sees the payment result.</div>
+</section>
+
+<!-- ── Replenishment Engine ── -->
+<section id="replenishment">
+  <h2>Replenishment Engine</h2>
+  <p>The replenishment engine scores each previously-purchased product by how overdue it is for reorder. It runs as a direct BigQuery call — no agent involved — both via the <code>GET /ai/replenishment</code> endpoint (sidebar panel on page load) and via the <code>get_replenishment_recommendations</code> FunctionTool when the user asks "What should I restock?".</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Step</th>
+          <th>Source / Logic</th>
+          <th>Output</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>1</td>
+          <td><strong>Last purchase date</strong></td>
+          <td><code>MAX(order_date)</code> per product across non-cancelled/returned orders</td>
+          <td><code>last_ordered_at</code></td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td><strong>Days since purchase</strong></td>
+          <td><code>DATE_DIFF(CURRENT_DATE, DATE(last_ordered_at), DAY)</code></td>
+          <td><code>days_since_purchase</code> (integer)</td>
+        </tr>
+        <tr>
+          <td>3</td>
+          <td><strong>Average usage days</strong></td>
+          <td><code>products.avg_usage_days</code>; defaults to 30 if <code>NULL</code></td>
+          <td><code>avg_usage_days</code></td>
+        </tr>
+        <tr>
+          <td>4</td>
+          <td><strong>Urgency score</strong></td>
+          <td><code>days_since_purchase − avg_usage_days</code></td>
+          <td>Positive = overdue, negative = not yet due</td>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td><strong>Ranking</strong></td>
+          <td><code>ORDER BY urgency_score DESC</code> — most overdue first</td>
+          <td>Top 5 products returned</td>
+        </tr>
+        <tr>
+          <td>6</td>
+          <td><strong>Filters</strong></td>
+          <td>Only <code>is_active = TRUE</code> and <code>stock_status = 'in_stock'</code> products qualify</td>
+          <td>Out-of-stock items excluded</td>
+        </tr>
+        <tr>
+          <td>7</td>
+          <td><strong>Status label</strong></td>
+          <td><code>"overdue"</code> if urgency_score &gt; 0, else <code>"upcoming"</code></td>
+          <td>UI badge on the replenishment card</td>
+        </tr>
+        <tr>
+          <td>8</td>
+          <td><strong>Output format</strong></td>
+          <td>JSON list → rendered as <code>product-cards</code> fenced block (chat) or sidebar panel (REST)</td>
+          <td>Product tiles with Add-to-Cart button</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note"><strong>Example:</strong> A face wash with <code>avg_usage_days = 30</code> last ordered 45 days ago gets <code>urgency_score = +15</code> (overdue). A shampoo last ordered 10 days ago with <code>avg_usage_days = 60</code> gets <code>urgency_score = −50</code> (not yet due).</div>
+</section>
+
+<!-- ── Langfuse Trace Anatomy ── -->
+<section id="langfuse-trace">
+  <h2>Langfuse Trace Anatomy</h2>
+  <p>Every chat turn produces a single Langfuse trace containing three span types nested inside one another. The Langfuse v4 SDK is used directly — no OpenTelemetry instrumentor — to avoid an async-generator context detach bug that occurs with SSE streaming.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 680 330" width="100%" style="font-family:'IBM Plex Mono','Poppins',monospace;font-size:12px;">
+
+      <rect x="0" y="0" width="680" height="330" rx="10" fill="#F5F8FF"/>
+
+      <!-- Timeline axis -->
+      <line x1="30" y1="20" x2="30" y2="310" stroke="#D9DDF2" stroke-width="1.5"/>
+      <text x="22" y="16" text-anchor="middle" fill="#674EA7" font-size="9">t=0</text>
+      <text x="22" y="310" text-anchor="middle" fill="#674EA7" font-size="9">done</text>
+
+      <!-- AGENT span -->
+      <rect x="40" y="20" width="620" height="56" rx="7" fill="#FFFFFF" stroke="#0C0A9E" stroke-width="2"/>
+      <text x="56" y="38" font-weight="700" font-size="12" fill="#0C0A9E">AGENT — chat_turn</text>
+      <text x="56" y="54" fill="#4A5568" font-size="10">user_id · session_id · input: "Restock my pantry" · output: final response · source: "ecom_chat" · latency_ms</text>
+      <text x="636" y="38" text-anchor="end" fill="#674EA7" font-size="10" font-style="italic">wraps entire turn</text>
+
+      <!-- GENERATION span -->
+      <rect x="56" y="88" width="580" height="44" rx="6" fill="#F5F8FF" stroke="#D9DDF2" stroke-width="1.5"/>
+      <text x="72" y="106" font-weight="700" font-size="11.5" fill="#0C0A9E">GENERATION — adk_orchestrator</text>
+      <text x="72" y="122" fill="#4A5568" font-size="10">model: gemini-2.5-flash · input: user message · output: full LLM response text · latency_ms</text>
+
+      <!-- TOOL span 1 -->
+      <rect x="72" y="144" width="264" height="44" rx="5" fill="#E9E8FF" stroke="#D9DDF2" stroke-width="1.5"/>
+      <text x="88" y="162" font-weight="600" font-size="11" fill="#0C0A9E">TOOL — get_replenishment_recommendations</text>
+      <text x="88" y="178" fill="#4A5568" font-size="10">input: {user_id} · output: [{product_name, …}, …]  (truncated at 2 000 chars)</text>
+
+      <!-- TOOL span 2 -->
+      <rect x="72" y="200" width="180" height="44" rx="5" fill="#E9E8FF" stroke="#D9DDF2" stroke-width="1.5"/>
+      <text x="88" y="218" font-weight="600" font-size="11" fill="#0C0A9E">TOOL — add_to_cart</text>
+      <text x="88" y="234" fill="#4A5568" font-size="10">input: {product_id, qty} · output: {cart_item_id}</text>
+
+      <!-- TOOL span 3 (optional, dashed) -->
+      <rect x="72" y="256" width="180" height="44" rx="5" fill="#E9E8FF" stroke="#9B8DC4" stroke-width="1.5" stroke-dasharray="5,3"/>
+      <text x="88" y="274" font-weight="600" font-size="11" fill="#9B8DC4">TOOL — add_to_cart (×N)</text>
+      <text x="88" y="290" fill="#9B8DC4" font-size="10">one span per tool call — unlimited</text>
+
+      <!-- Legend -->
+      <rect x="420" y="144" width="220" height="156" rx="7" fill="#FFFFFF" stroke="#D9DDF2"/>
+      <text x="436" y="163" font-weight="700" font-size="11" fill="#0C0A9E">When spans open / close</text>
+
+      <rect x="436" y="174" width="10" height="10" rx="2" fill="#FFFFFF" stroke="#0C0A9E" stroke-width="1.5"/>
+      <text x="452" y="183" fill="#4A5568" font-size="10">AGENT: open at turn start, close after flush()</text>
+
+      <rect x="436" y="194" width="10" height="10" rx="2" fill="#F5F8FF" stroke="#D9DDF2" stroke-width="1.5"/>
+      <text x="452" y="203" fill="#4A5568" font-size="10">GENERATION: open with agent, close at turn.finish()</text>
+
+      <rect x="436" y="214" width="10" height="10" rx="2" fill="#E9E8FF" stroke="#D9DDF2" stroke-width="1.5"/>
+      <text x="452" y="223" fill="#4A5568" font-size="10">TOOL: open on function_call part</text>
+      <text x="452" y="237" fill="#4A5568" font-size="10">close on function_response part</text>
+
+      <line x1="436" y1="248" x2="630" y2="248" stroke="#D9DDF2" stroke-width="1"/>
+      <text x="436" y="262" fill="#674EA7" font-size="10">Disabled if LANGFUSE_PUBLIC_KEY /</text>
+      <text x="436" y="276" fill="#674EA7" font-size="10">LANGFUSE_SECRET_KEY are absent.</text>
+      <text x="436" y="290" fill="#4A5568" font-size="10">Chat API is unaffected either way.</text>
+    </svg>
+  </div>
+
+  <h3>Parsing strategy</h3>
+  <p>ADK yields events with <code>event.content.parts</code>. The <code>_TurnContext</code> class in <code>observability.py</code> inspects each part:</p>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Part type</th><th>Action</th></tr>
+      <tr><td><code>part.function_call</code></td><td>Open a new <code>as_type="tool"</code> observation; store in <code>_open_tools[name]</code></td></tr>
+      <tr><td><code>part.function_response</code></td><td>Pop from <code>_open_tools</code>; call <code>obs.end(output=…)</code>; truncate response at 2 000 chars</td></tr>
+      <tr><td>text part (final)</td><td>Captured by <code>turn.finish(final_text)</code> — written to both generation and agent spans</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── AI Frontend ── -->
+<section id="ai-frontend">
+  <h2>AI Assistant Frontend</h2>
+  <p>Standalone Next.js 14 chat interface. Users authenticate against the ecommerce backend and then use the same JWT to chat with the AI API.</p>
+
+  <div class="tree">frontend/src/
+├── app/
+│   ├── page.tsx          # Root redirect → /chat
+│   ├── login/page.tsx    # Credentials → ecommerce-api /auth/login
+│   └── chat/
+│       ├── layout.tsx
+│       └── page.tsx      # Main chat page
+├── components/
+│   ├── chat/
+│   │   ├── ChatWindow.tsx     # SSE streaming, message list
+│   │   ├── ChatInput.tsx      # Input bar + send button
+│   │   ├── MessageBubble.tsx  # Parses fenced blocks → card components or rich text
+│   │   └── cards/
+│   │       ├── ProductCards.tsx        # Product search result tiles
+│   │       ├── AddressCards.tsx        # Shipping address selection
+│   │       ├── OrderSummaryCard.tsx    # Pre-payment order review
+│   │       ├── PaymentGatewayCard.tsx  # Inline UPI/COD payment (no redirect)
+│   │       ├── OrderHistoryCard.tsx    # Past orders with status badges + storefront link
+│   │       └── CartCard.tsx            # Cart contents with totals + storefront checkout link
+│   └── sidebar/
+│       └── Sidebar.tsx        # Replenishment panel (/ai/replenishment) + storefront link
+├── context/
+│   └── AuthContext.tsx        # JWT state (stored as ai_access_token) + Google OAuth
+└── lib/
+    ├── ai-api.ts              # streamChat() — reads SSE stream
+    ├── message-parser.ts      # Shared with ecommerce frontend — 6 fenced block types
+    └── ecommerce-api.ts       # login(), getUserInfo()</div>
+
+  <div class="table-wrap" style="margin-top:16px;">
+    <table>
+      <tr><th>Feature</th><th>Implementation</th></tr>
+      <tr><td>SSE streaming</td><td><code>streamChat()</code> in <code>ai-api.ts</code> — uses <code>fetch</code> + <code>ReadableStream</code>, updates message in-place</td></tr>
+      <tr><td>Replenishment sidebar</td><td>Calls <code>GET /ai/replenishment</code> (direct JSON, no agent) on page load</td></tr>
+      <tr><td>Auth</td><td>JWT stored in React context + localStorage; forwarded as Bearer token to AI API</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── Synthetic Data Generator ── -->
+<section id="datagen">
+  <h2>Synthetic Data Generator</h2>
+  <p>Python CLI that generates a full FMCG e-commerce dataset using CTGAN. Product identity comes from real Amazon India product data; all numeric attributes and order behaviour are GAN-generated.</p>
+
+  <div class="tree">synthetic_data_generator/
+├── main.py                    # argparse CLI — 5 modes: catalog/orders/all/clean/sync
+├── config/
+│   ├── config.json            # num_products=434, num_customers=20, epochs=100, …
+│   ├── models_config.json     # dataset names (synthetic_fmcg_gan, syncartiq_ecommerce)
+│   └── amazon_product_images.csv  # 434 real FMCG products (product_name, image_url)
+├── trainers/
+│   ├── base_trainer.py
+│   └── ctgan_trainer.py       # train → pickle → load → sample lifecycle
+├── pipelines/
+│   ├── catalog_pipeline.py        # Products, categories, reviews
+│   ├── order_pipeline.py          # Users, orders, order_items, status_history
+│   └── production_sync_pipeline.py
+├── generators/
+│   ├── catalog_generator.py   # CSV → category inference → price/stock sampling
+│   └── order_generator.py     # CTGAN sampling for order data
+├── postprocessors/
+│   ├── catalog_postprocessor.py   # Dataclass assembly + image URL resolution
+│   └── order_postprocessor.py     # Weighted status sampling (70/15/10/5)
+├── loaders/
+│   └── bigquery_loader.py     # drop_and_recreate_table + bulk INSERT
+├── validators/
+│   └── data_validator.py
+├── seed_data/
+│   └── seed_builder.py        # Statistical DataFrames for GAN training
+├── utils/
+│   ├── helpers.py             # load_config, setup_logging, get_project_id
+│   └── image_resolver.py      # Amazon CDN → GCS upload
+└── trained_models/
+    └── gan/                   # Auto-created; cached .pkl files</div>
+
+  <h3>Generated volume (default config)</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Table</th><th>Rows</th></tr>
+      <tr><td>categories</td><td>9</td></tr>
+      <tr><td>products</td><td>434</td></tr>
+      <tr><td>product_reviews</td><td>2 600 – 4 300</td></tr>
+      <tr><td>app_users</td><td>20 + seed users</td></tr>
+      <tr><td>customer_profiles</td><td>20 + seed users</td></tr>
+      <tr><td>customer_addresses</td><td>60 – 100</td></tr>
+      <tr><td>orders</td><td>3 000 – 4 000</td></tr>
+      <tr><td>order_items</td><td>9 000 – 20 000</td></tr>
+      <tr><td>order_status_history</td><td>6 000 – 16 000</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── Synthetic Data Pipeline Flowchart ── -->
+<section id="datagen-flow">
+  <h2>Synthetic Data Pipeline Flow</h2>
+  <p>End-to-end execution path of <code>python main.py --mode all</code>. The CLI drives two independent pipelines (catalog then orders) followed by an optional production sync.</p>
+
+  <div class="diagram">
+    <svg viewBox="0 0 740 620" width="100%" style="font-family:'Inter',sans-serif;font-size:11.5px;">
+      <defs>
+        <marker id="df-arr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L0,7 L7,3.5 z" fill="#6b7280"/>
+        </marker>
+      </defs>
+
+      <!-- ── CLI Entry ── -->
+      <rect x="295" y="10" width="150" height="36" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+      <text x="370" y="32" text-anchor="middle" font-weight="700">main.py --mode all</text>
+      <line x1="370" y1="46" x2="370" y2="68" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+
+      <!-- Config load -->
+      <rect x="295" y="68" width="150" height="32" rx="5" fill="#fff" stroke="#d1d5db"/>
+      <text x="370" y="84" text-anchor="middle">load config.json</text>
+      <text x="370" y="96" text-anchor="middle" fill="#9ca3af" font-size="10">num_products, num_customers, seed</text>
+
+      <!-- Split arrow to catalog and orders -->
+      <line x1="370" y1="100" x2="370" y2="118" stroke="#6b7280" stroke-width="1.5"/>
+      <line x1="160" y1="118" x2="580" y2="118" stroke="#6b7280" stroke-width="1.5"/>
+      <line x1="160" y1="118" x2="160" y2="136" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <line x1="580" y1="118" x2="580" y2="136" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+
+      <!-- ═══ LEFT: CATALOG PIPELINE ═══ -->
+      <rect x="60" y="136" width="200" height="28" rx="5" fill="#e5e7eb" stroke="#9ca3af"/>
+      <text x="160" y="154" text-anchor="middle" font-weight="700">CatalogPipeline</text>
+
+      <!-- Step 1 -->
+      <line x1="160" y1="164" x2="160" y2="178" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="60" y="178" width="200" height="40" rx="4" fill="#fff" stroke="#d1d5db"/>
+      <text x="160" y="193" text-anchor="middle" font-weight="600">1. Load CSV</text>
+      <text x="160" y="207" text-anchor="middle" fill="#6b7280" font-size="10">amazon_product_images.csv → 434 rows</text>
+
+      <!-- Step 2 -->
+      <line x1="160" y1="218" x2="160" y2="232" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="60" y="232" width="200" height="40" rx="4" fill="#fff" stroke="#d1d5db"/>
+      <text x="160" y="247" text-anchor="middle" font-weight="600">2. Category Inference</text>
+      <text x="160" y="261" text-anchor="middle" fill="#6b7280" font-size="10">keyword matching → 9 categories</text>
+
+      <!-- Step 3 -->
+      <line x1="160" y1="272" x2="160" y2="286" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="60" y="286" width="200" height="40" rx="4" fill="#fff" stroke="#d1d5db"/>
+      <text x="160" y="301" text-anchor="middle" font-weight="600">3. Price &amp; Stock Sampling</text>
+      <text x="160" y="315" text-anchor="middle" fill="#6b7280" font-size="10">log-normal / beta per category</text>
+
+      <!-- Step 4 -->
+      <line x1="160" y1="326" x2="160" y2="340" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="60" y="340" width="200" height="40" rx="4" fill="#fff" stroke="#d1d5db"/>
+      <text x="160" y="355" text-anchor="middle" font-weight="600">4. Image Resolver</text>
+      <text x="160" y="369" text-anchor="middle" fill="#6b7280" font-size="10">Amazon CDN → GCS upload</text>
+
+      <!-- Step 5 -->
+      <line x1="160" y1="380" x2="160" y2="394" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="60" y="394" width="200" height="40" rx="4" fill="#fff" stroke="#d1d5db"/>
+      <text x="160" y="409" text-anchor="middle" font-weight="600">5. Reviews generation</text>
+      <text x="160" y="423" text-anchor="middle" fill="#6b7280" font-size="10">5–10 reviews × 434 products</text>
+
+      <!-- Step 6 catalog BQ -->
+      <line x1="160" y1="434" x2="160" y2="448" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="60" y="448" width="200" height="32" rx="4" fill="#f0fdf4" stroke="#86efac"/>
+      <text x="160" y="462" text-anchor="middle" font-weight="600" fill="#166534">BigQuery Write</text>
+      <text x="160" y="475" text-anchor="middle" fill="#166534" font-size="10">categories, products, reviews → synthetic_fmcg_gan</text>
+
+      <!-- ═══ RIGHT: ORDER PIPELINE ═══ -->
+      <rect x="480" y="136" width="200" height="28" rx="5" fill="#e5e7eb" stroke="#9ca3af"/>
+      <text x="580" y="154" text-anchor="middle" font-weight="700">OrderPipeline</text>
+
+      <!-- Step 1 -->
+      <line x1="580" y1="164" x2="580" y2="178" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="480" y="178" width="200" height="40" rx="4" fill="#fff" stroke="#d1d5db"/>
+      <text x="580" y="193" text-anchor="middle" font-weight="600">1. CTGAN Training</text>
+      <text x="580" y="207" text-anchor="middle" fill="#6b7280" font-size="10">seed_builder → 100 epochs → .pkl cache</text>
+
+      <!-- Step 2 -->
+      <line x1="580" y1="218" x2="580" y2="232" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="480" y="232" width="200" height="40" rx="4" fill="#fff" stroke="#d1d5db"/>
+      <text x="580" y="247" text-anchor="middle" font-weight="600">2. User Generation</text>
+      <text x="580" y="261" text-anchor="middle" fill="#6b7280" font-size="10">20 customers + seed users (bcrypt)</text>
+
+      <!-- Step 3 -->
+      <line x1="580" y1="272" x2="580" y2="286" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="480" y="286" width="200" height="40" rx="4" fill="#fff" stroke="#d1d5db"/>
+      <text x="580" y="301" text-anchor="middle" font-weight="600">3. Address Generation</text>
+      <text x="580" y="315" text-anchor="middle" fill="#6b7280" font-size="10">3–5 addresses per customer</text>
+
+      <!-- Step 4 -->
+      <line x1="580" y1="326" x2="580" y2="340" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="480" y="340" width="200" height="40" rx="4" fill="#fff" stroke="#d1d5db"/>
+      <text x="580" y="355" text-anchor="middle" font-weight="600">4. Orders &amp; Items</text>
+      <text x="580" y="369" text-anchor="middle" fill="#6b7280" font-size="10">150–200 orders × 20 customers; GAN sampled</text>
+
+      <!-- Step 5 -->
+      <line x1="580" y1="380" x2="580" y2="394" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="480" y="394" width="200" height="40" rx="4" fill="#fff" stroke="#d1d5db"/>
+      <text x="580" y="409" text-anchor="middle" font-weight="600">5. Status History</text>
+      <text x="580" y="423" text-anchor="middle" fill="#6b7280" font-size="10">weights: 70% delivered · 15% cancelled</text>
+
+      <!-- Step 6 orders BQ -->
+      <line x1="580" y1="434" x2="580" y2="448" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+      <rect x="480" y="448" width="200" height="32" rx="4" fill="#f0fdf4" stroke="#86efac"/>
+      <text x="580" y="462" text-anchor="middle" font-weight="600" fill="#166534">BigQuery Write</text>
+      <text x="580" y="475" text-anchor="middle" fill="#166534" font-size="10">users, orders, items, history → synthetic_fmcg_gan</text>
+
+      <!-- Merge back -->
+      <line x1="160" y1="480" x2="160" y2="530" stroke="#6b7280" stroke-width="1.5"/>
+      <line x1="580" y1="480" x2="580" y2="530" stroke="#6b7280" stroke-width="1.5"/>
+      <line x1="160" y1="530" x2="580" y2="530" stroke="#6b7280" stroke-width="1.5"/>
+      <line x1="370" y1="530" x2="370" y2="548" stroke="#6b7280" stroke-width="1.5" marker-end="url(#df-arr)"/>
+
+      <!-- Sync step -->
+      <rect x="245" y="548" width="250" height="36" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5"/>
+      <text x="370" y="565" text-anchor="middle" font-weight="700" fill="#1d4ed8">--mode sync</text>
+      <text x="370" y="579" text-anchor="middle" fill="#1d4ed8" font-size="10">synthetic_fmcg_gan → syncartiq_ecommerce (production)</text>
+    </svg>
+  </div>
+
+  <div class="note"><strong>Cache behaviour:</strong> CTGAN models are pickled under <code>trained_models/gan/</code> after the first run. Use <code>--retrain</code> to force fresh training. The catalog pipeline does not use a GAN model at inference time — price/stock values come from hand-tuned per-category distributions.</div>
+
+  <div class="table-wrap" style="margin-top:1.5rem;">
+    <table>
+      <thead>
+        <tr>
+          <th>Stage</th>
+          <th>Tool / Script</th>
+          <th>Input</th>
+          <th>Output</th>
+          <th>Key Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Config</strong></td>
+          <td><code>config.json</code></td>
+          <td>Manual settings</td>
+          <td>Run parameters</td>
+          <td><code>num_products</code>, <code>num_customers</code>, <code>seed</code></td>
+        </tr>
+        <tr>
+          <td><strong>2. Catalog — CSV load</strong></td>
+          <td><code>CatalogPipeline</code></td>
+          <td><code>amazon_product_images.csv</code></td>
+          <td>434 raw product rows</td>
+          <td>Real Amazon product images used as-is</td>
+        </tr>
+        <tr>
+          <td><strong>3. Category inference</strong></td>
+          <td>Keyword matcher</td>
+          <td>Product names</td>
+          <td>9 FMCG categories</td>
+          <td>Regex rules; fallback = "General"</td>
+        </tr>
+        <tr>
+          <td><strong>4. Price / stock gen</strong></td>
+          <td>Per-category distributions</td>
+          <td>Category label</td>
+          <td><code>price_inr</code>, <code>mrp_inr</code>, <code>stock_status</code></td>
+          <td>Hand-tuned ranges; no GAN at catalog stage</td>
+        </tr>
+        <tr>
+          <td><strong>5. Image upload</strong></td>
+          <td>GCS upload script</td>
+          <td>Local image files</td>
+          <td>Public GCS URLs</td>
+          <td>Stored in <code>generated_images/</code> (excluded from git)</td>
+        </tr>
+        <tr>
+          <td><strong>6. BQ write — catalog</strong></td>
+          <td>BQ SDK</td>
+          <td>Products + categories</td>
+          <td><code>synthetic_fmcg_gan.products</code>, <code>.categories</code></td>
+          <td>Upsert on <code>product_id</code></td>
+        </tr>
+        <tr>
+          <td><strong>7. Customer gen</strong></td>
+          <td><code>OrdersPipeline</code></td>
+          <td><code>num_customers</code></td>
+          <td>Synthetic customer profiles + addresses</td>
+          <td>Faker library; 1–3 addresses per customer</td>
+        </tr>
+        <tr>
+          <td><strong>8. CTGAN training</strong></td>
+          <td>CTGAN model</td>
+          <td>Seed order records</td>
+          <td>Trained model (pickled)</td>
+          <td>Cached in <code>trained_models/gan/</code>; <code>--retrain</code> to refresh</td>
+        </tr>
+        <tr>
+          <td><strong>9. Order sampling</strong></td>
+          <td>CTGAN inference</td>
+          <td>Trained model</td>
+          <td>150–200 orders × 20 customers</td>
+          <td>GAN preserves realistic purchase patterns</td>
+        </tr>
+        <tr>
+          <td><strong>10. Status history</strong></td>
+          <td>Weighted sampler</td>
+          <td>Order rows</td>
+          <td><code>order_status_history</code> rows</td>
+          <td>70% delivered · 15% cancelled · 15% other</td>
+        </tr>
+        <tr>
+          <td><strong>11. BQ write — orders</strong></td>
+          <td>BQ SDK</td>
+          <td>Orders, items, history</td>
+          <td><code>.orders</code>, <code>.order_items</code>, <code>.order_status_history</code></td>
+          <td>Appended to <code>synthetic_fmcg_gan</code> dataset</td>
+        </tr>
+        <tr>
+          <td><strong>12. Sync (optional)</strong></td>
+          <td><code>--mode sync</code></td>
+          <td><code>synthetic_fmcg_gan</code></td>
+          <td><code>syncartiq_ecommerce</code> (production dataset)</td>
+          <td>Full copy; overwrites production tables</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── PII & Data Privacy ── -->
+<section id="pii-handling">
+  <h2>PII &amp; Data Privacy</h2>
+  <p>Personal data is stored in BigQuery and processed by the ecommerce backend. Only a carefully filtered subset is ever forwarded to the AI API — and within the AI API, a second masking layer runs before any data reaches the Gemini model. This section maps every PII field from storage through to the LLM context.</p>
+
+  <!-- ── Master flow table ── -->
+  <h3>Data flow &amp; masking points</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Data Field</th>
+          <th>BigQuery Source</th>
+          <th>Tool Function</th>
+          <th>Masking Applied</th>
+          <th>Reaches Gemini?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Email</strong><br><code>customer_email</code></td>
+          <td>app_users</td>
+          <td>None — not selected in any query</td>
+          <td><code>mask_email()</code> exists but unused</td>
+          <td style="color:#dc2626;font-weight:600;">✗ No</td>
+        </tr>
+        <tr>
+          <td><strong>Phone</strong><br><code>phone_number</code></td>
+          <td>customer_addresses</td>
+          <td><code>get_saved_addresses</code> (ecom API)</td>
+          <td><code>mask_phone()</code> → <code>XXXXXX1234</code>; field then dropped</td>
+          <td style="color:#dc2626;font-weight:600;">✗ No</td>
+        </tr>
+        <tr>
+          <td><strong>Name &amp; Address</strong><br><code>full_name</code>, <code>address_line_1</code></td>
+          <td>customer_addresses</td>
+          <td><code>get_shipping_addresses()</code></td>
+          <td><code>mask_name()</code> → <code>Ra***sh Sa***an</code><br><code>mask_address_line()</code> → <code>12* Ma** St***</code></td>
+          <td style="color:#16a34a;font-weight:600;">✓ Masked</td>
+        </tr>
+        <tr>
+          <td><strong>Order History</strong><br>order_number, status, totals, items</td>
+          <td>orders, order_items</td>
+          <td><code>get_order_history()</code></td>
+          <td>Email/phone never selected in query</td>
+          <td style="color:#16a34a;font-weight:600;">✓ Safe</td>
+        </tr>
+        <tr>
+          <td><strong>Cart</strong><br>product names, qty, prices</td>
+          <td>cart_items</td>
+          <td><code>get_cart()</code></td>
+          <td>No user PII in cart rows</td>
+          <td style="color:#16a34a;font-weight:600;">✓ Safe</td>
+        </tr>
+        <tr>
+          <td><strong>Replenishment</strong><br>product + purchase date</td>
+          <td>order_items</td>
+          <td><code>get_replenishment_recommendations()</code></td>
+          <td>Product name, brand, urgency score only</td>
+          <td style="color:#16a34a;font-weight:600;">✓ Safe</td>
+        </tr>
+        <tr>
+          <td><strong>Checkout Defaults</strong><br><code>default_*_address_id</code></td>
+          <td>customer_profiles</td>
+          <td><code>get_checkout_defaults()</code></td>
+          <td>UUIDs only — no PII values</td>
+          <td style="color:#16a34a;font-weight:600;">✓ Safe</td>
+        </tr>
+        <tr>
+          <td><strong>User Message</strong><br>typed text</td>
+          <td>—</td>
+          <td>Passed as-is</td>
+          <td>None — user consent implicit in typing</td>
+          <td style="color:#d97706;font-weight:600;">⚠ User-initiated</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Field-by-field table ── -->
+  <h3>Field-by-field reference</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Field</th><th>Stored in</th><th>Tool(s) that access it</th><th>Masking applied</th><th>Reaches Gemini?</th></tr>
+      <tr>
+        <td><code>customer_email</code></td>
+        <td>app_users</td>
+        <td>None — never selected in any tool query</td>
+        <td><code>mask_email()</code> exists but not needed</td>
+        <td style="color:#dc2626;font-weight:600;">✗ No</td>
+      </tr>
+      <tr>
+        <td><code>phone_number</code></td>
+        <td>customer_addresses</td>
+        <td><code>get_saved_addresses</code> (ecom API)</td>
+        <td><code>mask_phone()</code> → <code>XXXXXX1234</code>; then field dropped by <code>mask_address()</code></td>
+        <td style="color:#dc2626;font-weight:600;">✗ No</td>
+      </tr>
+      <tr>
+        <td><code>full_name</code></td>
+        <td>customer_addresses</td>
+        <td><code>get_shipping_addresses</code></td>
+        <td><code>mask_name()</code> → <code>"Ra***sh Sa***an"</code> — first 2 + last 2 chars per word</td>
+        <td style="color:#16a34a;font-weight:600;">✓ Masked</td>
+      </tr>
+      <tr>
+        <td><code>address_line_1</code></td>
+        <td>customer_addresses</td>
+        <td><code>get_shipping_addresses</code></td>
+        <td><code>mask_address_line()</code> → <code>"12* Ma** St****"</code> — first 2 chars per token</td>
+        <td style="color:#16a34a;font-weight:600;">✓ Masked</td>
+      </tr>
+      <tr>
+        <td><code>city, state, postal_code</code></td>
+        <td>customer_addresses</td>
+        <td><code>get_shipping_addresses</code></td>
+        <td>Not masked — low sensitivity; needed for display and address distinction</td>
+        <td style="color:#16a34a;font-weight:600;">✓ Yes (low PII)</td>
+      </tr>
+      <tr>
+        <td><code>order_number, status, grand_total</code></td>
+        <td>orders</td>
+        <td><code>get_order_history</code></td>
+        <td>Not masked — no PII; operational data only</td>
+        <td style="color:#16a34a;font-weight:600;">✓ Yes (no PII)</td>
+      </tr>
+      <tr>
+        <td><code>product_name_snapshot, line_total_inr</code></td>
+        <td>order_items</td>
+        <td><code>get_order_history</code>, <code>get_replenishment_recommendations</code></td>
+        <td>N/A — product names are not PII</td>
+        <td style="color:#16a34a;font-weight:600;">✓ Yes (no PII)</td>
+      </tr>
+      <tr>
+        <td><code>cart_item contents</code></td>
+        <td>cart_items</td>
+        <td><code>get_cart</code></td>
+        <td>N/A — product names, quantities</td>
+        <td style="color:#16a34a;font-weight:600;">✓ Yes (no PII)</td>
+      </tr>
+      <tr>
+        <td><code>app_user_id (UUID)</code></td>
+        <td>app_users</td>
+        <td>Injected into orchestrator system prompt</td>
+        <td>Internal UUID only — not a human-readable identifier</td>
+        <td style="color:#16a34a;font-weight:600;">✓ Yes (UUID, not PII)</td>
+      </tr>
+      <tr>
+        <td><code>JWT token</code></td>
+        <td>Not stored — in-flight only</td>
+        <td>Used as Bearer auth by ecommerce API tools; never passed to model</td>
+        <td>Never included in tool responses</td>
+        <td style="color:#dc2626;font-weight:600;">✗ No</td>
+      </tr>
+      <tr>
+        <td><code>Password hash</code></td>
+        <td>app_users</td>
+        <td>None — never touched by AI service</td>
+        <td>N/A</td>
+        <td style="color:#dc2626;font-weight:600;">✗ No</td>
+      </tr>
+      <tr>
+        <td><code>Payment card / UPI details</code></td>
+        <td>Not stored</td>
+        <td>Only method code (e.g. <code>"UPI"</code>, <code>"COD"</code>) is used</td>
+        <td>N/A — card details never enter the system</td>
+        <td style="color:#dc2626;font-weight:600;">✗ No</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ── Masking functions ── -->
+  <h3>Masking utility functions (<code>pii_tools.py</code>)</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Function</th><th>Input example</th><th>Output example</th><th>Where used</th></tr>
+      <tr><td><code>mask_email(email)</code></td><td><code>ramesh@gmail.com</code></td><td><code>r***@gmail.com</code></td><td>Available but not needed — email is never selected in tool queries</td></tr>
+      <tr><td><code>mask_phone(phone)</code></td><td><code>+919876541234</code></td><td><code>XXXXXX1234</code></td><td><code>mask_address()</code> calls this before dropping the phone field entirely</td></tr>
+      <tr><td><code>mask_name(name)</code></td><td><code>Ramesh Sankaran</code></td><td><code>Ra***sh Sa***an</code></td><td><code>get_shipping_addresses()</code> — applied to <code>full_name</code> before returning to agent</td></tr>
+      <tr><td><code>mask_address_line(line)</code></td><td><code>123 Main Street</code></td><td><code>12* Ma** St****</code></td><td><code>get_shipping_addresses()</code> — applied to <code>address_line_1</code> before returning to agent</td></tr>
+      <tr><td><code>mask_address(address)</code></td><td>Full address dict with phone</td><td>Dict with masked name, address_line_1, and phone stripped</td><td>Internal helper; wraps <code>mask_name()</code>, <code>mask_address_line()</code>, <code>mask_phone()</code></td></tr>
+      <tr><td><code>mask_address_list(addresses)</code></td><td>List of address dicts</td><td>List with all PII masked in each entry</td><td>Wraps <code>mask_address()</code></td></tr>
+    </table>
+  </div>
+
+  <!-- ── System prompt rule ── -->
+  <h3>Orchestrator instruction</h3>
+  <p>In addition to tool-level masking, the orchestrator's system prompt contains an explicit instruction that the model must follow when formulating responses:</p>
+  <pre>Never reveal or guess PII — only use masked data from tools.</pre>
+  <p>This is a defence-in-depth measure: even if raw data somehow appeared in a tool response, the model is instructed not to surface it to the user.</p>
+
+  <div class="note">
+    <strong>Shipping address masking:</strong> <code>full_name</code> and <code>address_line_1</code> are masked before reaching Gemini using <code>mask_name()</code> and <code>mask_address_line()</code> — e.g. "Ra***sh Sa***an" and "12* Ma** St****". The card UI still shows enough to identify the address; <code>city</code>, <code>state</code>, and <code>postal_code</code> are passed unmasked for distinction. When the user selects an address, only the <code>address_id</code> is sent back to the agent — no display text is re-echoed.
+  </div>
+</section>
+
+<!-- ── Human in the Loop ── -->
+<section id="hitl">
+  <h2>Human in the Loop</h2>
+  <p>Aria (the AI assistant) is designed so that it can <em>never</em> take an irreversible action on the user's behalf without explicit human confirmation. Every step that changes real-world state — placing an order, making a payment — requires a deliberate user action in the browser. The agent prepares, presents, and waits; the human decides and acts.</p>
+
+  <h3>Checkout flow — confirmation gates</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;font-family:'IBM Plex Mono','Poppins',monospace;font-size:12px;">
+      <defs>
+        <marker id="hitl-arr" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
+          <path d="M0,0 L0,5 L7,2.5 z" fill="#674EA7"/>
+        </marker>
+        <marker id="hitl-arr-amber" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
+          <path d="M0,0 L0,5 L7,2.5 z" fill="#d97706"/>
+        </marker>
+        <marker id="hitl-arr-green" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
+          <path d="M0,0 L0,5 L7,2.5 z" fill="#16a34a"/>
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="760" height="260" rx="10" fill="#F5F8FF"/>
+
+      <!-- Swimlane backgrounds -->
+      <rect x="0" y="8"   width="760" height="100" rx="8" fill="#E9E8FF" opacity="0.5"/>
+      <rect x="0" y="118" width="760" height="130" rx="8" fill="#fffbeb" opacity="0.6"/>
+
+      <!-- Swimlane labels -->
+      <text x="8" y="26"  font-size="9" font-weight="700" fill="#0C0A9E" letter-spacing="0.5">🤖  AI ORCHESTRATOR</text>
+      <text x="8" y="130" font-size="9" font-weight="700" fill="#92400e" letter-spacing="0.5">👤  USER / BROWSER</text>
+
+      <!-- 1. User trigger -->
+      <rect x="8" y="32" width="120" height="66" rx="7" fill="#f0fdf4" stroke="#86efac"/>
+      <text x="68" y="52"  text-anchor="middle" font-size="11" font-weight="700" fill="#166534">User</text>
+      <text x="68" y="66"  text-anchor="middle" font-size="10" fill="#166534">"Help me checkout"</text>
+      <text x="68" y="80"  text-anchor="middle" font-size="9"  fill="#4ade80">or "Buy now"</text>
+      <text x="68" y="91"  text-anchor="middle" font-size="8"  fill="#86efac">triggers flow</text>
+
+      <line x1="128" y1="65" x2="146" y2="65" stroke="#674EA7" stroke-width="1.5" marker-end="url(#hitl-arr)"/>
+
+      <!-- 2. Checkout tools -->
+      <rect x="148" y="32" width="185" height="66" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5"/>
+      <text x="240" y="50"  text-anchor="middle" font-size="11" font-weight="700" fill="#0C0A9E">Checkout tools (silent)</text>
+      <text x="240" y="64"  text-anchor="middle" font-size="9"  fill="#4A5568">initiate_checkout</text>
+      <text x="240" y="76"  text-anchor="middle" font-size="9"  fill="#4A5568">get_checkout_defaults</text>
+      <text x="240" y="88"  text-anchor="middle" font-size="9"  fill="#4A5568">set_shipping / billing / payment</text>
+
+      <line x1="333" y1="65" x2="351" y2="65" stroke="#674EA7" stroke-width="1.5" marker-end="url(#hitl-arr)"/>
+
+      <!-- 3. Renders cards -->
+      <rect x="353" y="32" width="185" height="66" rx="7" fill="#FFFFFF" stroke="#D9DDF2" stroke-width="1.5"/>
+      <text x="445" y="50"  text-anchor="middle" font-size="11" font-weight="700" fill="#0C0A9E">Renders cards in chat</text>
+      <text x="445" y="64"  text-anchor="middle" font-size="9"  fill="#4A5568">order-summary card</text>
+      <text x="445" y="76"  text-anchor="middle" font-size="9"  fill="#4A5568">payment-gateway card</text>
+      <text x="445" y="88"  text-anchor="middle" font-size="9"  fill="#674EA7">then waits — no further action</text>
+
+      <!-- vertical arrow AI → Human -->
+      <line x1="445" y1="98" x2="445" y2="116" stroke="#d97706" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#hitl-arr-amber)"/>
+
+      <!-- Gate 1: Review -->
+      <rect x="353" y="126" width="175" height="72" rx="7" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+      <text x="440" y="145" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">⊕ HUMAN GATE 1</text>
+      <text x="440" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Review order</text>
+      <text x="440" y="175" text-anchor="middle" font-size="9"  fill="#4A5568">Reads address, shipping,</text>
+      <text x="440" y="187" text-anchor="middle" font-size="9"  fill="#4A5568">payment method, total</text>
+
+      <line x1="528" y1="162" x2="546" y2="162" stroke="#d97706" stroke-width="1.5" marker-end="url(#hitl-arr-amber)"/>
+
+      <!-- Gate 2: Pay -->
+      <rect x="548" y="126" width="175" height="72" rx="7" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+      <text x="635" y="145" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">⊕ HUMAN GATE 2</text>
+      <text x="635" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">Initiate payment</text>
+      <text x="635" y="175" text-anchor="middle" font-size="9"  fill="#4A5568">Selects UPI / COD</text>
+      <text x="635" y="187" text-anchor="middle" font-size="9"  fill="#4A5568">Browser → POST /place-order</text>
+
+      <line x1="723" y1="162" x2="741" y2="162" stroke="#16a34a" stroke-width="1.5" marker-end="url(#hitl-arr-green)"/>
+
+      <!-- Result: Confirmed -->
+      <rect x="743" y="140" width="14" height="48" rx="4" fill="#f0fdf4" stroke="#86efac"/>
+      <text x="750" y="160" text-anchor="middle" font-size="9" fill="#16a34a" transform="rotate(-90,750,160)">✓ Confirmed</text>
+
+      <!-- "No auto-pay" callout -->
+      <rect x="148" y="126" width="185" height="72" rx="7" fill="#FFFFFF" stroke="#674EA7" stroke-width="1.5"/>
+      <text x="240" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#0C0A9E">Agent does NOT</text>
+      <text x="240" y="162" text-anchor="middle" font-size="10" fill="#4A5568">• Call place-order</text>
+      <text x="240" y="176" text-anchor="middle" font-size="10" fill="#4A5568">• Make any payment</text>
+      <text x="240" y="190" text-anchor="middle" font-size="10" fill="#4A5568">• Skip review step</text>
+
+      <line x1="8" y1="130" x2="146" y2="162" stroke="#D9DDF2" stroke-width="1" stroke-dasharray="3,3"/>
+    </svg>
+  </div>
+
+  <h3>All human confirmation gates</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Action</th><th>Gate type</th><th>What the human does</th><th>What the AI cannot do</th></tr>
+      <tr>
+        <td>Place an order</td>
+        <td>Mandatory payment action</td>
+        <td>Selects UPI / COD, clicks Pay in <code>PaymentGatewayCard</code></td>
+        <td>Call <code>POST /place-order</code> — only the browser does this</td>
+      </tr>
+      <tr>
+        <td>Address selection (guided checkout)</td>
+        <td>Card click</td>
+        <td>Clicks an address tile in <code>AddressCards</code>; confirms with "Use this address →"</td>
+        <td>Pick an address on the user's behalf without displaying options first</td>
+      </tr>
+      <tr>
+        <td>Add items to cart</td>
+        <td>Explicit request only</td>
+        <td>Must explicitly ask ("add X to cart")</td>
+        <td>Add items proactively without being asked</td>
+      </tr>
+      <tr>
+        <td>Remove items from cart</td>
+        <td>Explicit request only</td>
+        <td>Must explicitly ask ("remove X")</td>
+        <td>Clear or modify cart unprompted</td>
+      </tr>
+      <tr>
+        <td>Checkout initiation</td>
+        <td>Explicit trigger</td>
+        <td>Must say "checkout", "place order", or "buy now"</td>
+        <td>Start checkout after adding items without user instruction</td>
+      </tr>
+      <tr>
+        <td>View personal data (orders, cart)</td>
+        <td>Authentication (JWT)</td>
+        <td>Must be logged in; JWT must be valid</td>
+        <td>Access any user data in a guest or unauthenticated session</td>
+      </tr>
+    </table>
+  </div>
+
+  <h3>Design principles</h3>
+  <div class="cols-2" style="margin-top:12px;">
+    <div class="box">
+      <div class="box-title">Payment is browser-side only</div>
+      <div class="box-name">No agent API calls for orders</div>
+      <p style="font-size:12.5px;margin-top:6px;color:var(--text-muted)"><code>PaymentGatewayCard</code> calls <code>POST /checkout/session/{id}/place-order</code> directly from the browser using the user's JWT. The agent is never in the loop when money changes hands.</p>
+    </div>
+    <div class="box">
+      <div class="box-title">Order summary before payment</div>
+      <div class="box-name">Always review before pay</div>
+      <p style="font-size:12.5px;margin-top:6px;color:var(--text-muted)">Both fast checkout and guided checkout paths always emit an <code>order-summary</code> card before the <code>payment-gateway</code> card. The user sees address, delivery, payment method, and grand total before any payment UI appears.</p>
+    </div>
+    <div class="box">
+      <div class="box-title">Immediate cart mutations</div>
+      <div class="box-name">No confirmation for add/remove</div>
+      <p style="font-size:12.5px;margin-top:6px;color:var(--text-muted)">Cart add/remove/quantity-update are executed immediately when the user asks — these are easily reversible. Only the final order placement (irreversible) requires a gate.</p>
+    </div>
+    <div class="box">
+      <div class="box-title">Guest users: read-only</div>
+      <div class="box-name">Auth required for any mutation</div>
+      <p style="font-size:12.5px;margin-top:6px;color:var(--text-muted)">Unauthenticated sessions get a lightweight orchestrator with only <code>search_products</code> available. Any attempt to access orders, cart, or checkout is redirected to the login prompt.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════ REFERENCE ══════════════════ -->
+
+<!-- ── Technology Stack ── -->
+<section id="tech">
+  <h2>Technology Stack</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Group</th><th>Technologies</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Frontend</strong></td>
+          <td><code>Next.js 14</code> · <code>Tailwind CSS</code> · <code>Recharts</code> · <code>Axios</code></td>
+          <td>Storefront + standalone AI chat UI; admin dashboard charts; API calls</td>
+        </tr>
+        <tr>
+          <td><strong>Backend APIs</strong></td>
+          <td><code>FastAPI</code> · <code>Pydantic v2</code> · <code>python-jose</code> · <code>passlib (bcrypt)</code></td>
+          <td>REST API + SSE streaming; request validation; JWT auth; password hashing</td>
+        </tr>
+        <tr>
+          <td><strong>AI Layer</strong></td>
+          <td><code>Google ADK 1.0</code> · <code>Gemini 2.5 Flash</code> · <code>Langfuse v4</code></td>
+          <td>Monolithic agent orchestration; LLM inference; trace observability</td>
+        </tr>
+        <tr>
+          <td><strong>Cloud &amp; Storage</strong></td>
+          <td><code>BigQuery</code> · <code>Cloud Storage</code> · <code>Secret Manager</code> · <code>Cloud Run</code></td>
+          <td>Analytical DB; product images; secrets vault; serverless container hosting</td>
+        </tr>
+        <tr>
+          <td><strong>DevOps &amp; Data</strong></td>
+          <td><code>GitLab CI</code> · <code>Cloud Build</code> · <code>CTGAN</code></td>
+          <td>Secret detection + Docker image builds; conditional GAN for synthetic orders</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ── Setup & Run ── -->
+<section id="setup">
+  <h2>Setup &amp; Run</h2>
+
+  <div class="note"><strong>Prerequisites:</strong> Node.js 18+, Python 3.11+, <code>gcloud</code> CLI, a GCP project with BigQuery API enabled, and Application Default Credentials (<code>gcloud auth application-default login</code>).</div>
+
+  <h3>1. Ecommerce Backend (port 8000)</h3>
+  <pre>cd syncartiq-ecommerce/backend
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # fill in credentials
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000</pre>
+  <p>API docs: <code>http://localhost:8000/api/docs</code></p>
+
+  <h3>2. Ecommerce Frontend (port 3000)</h3>
+  <pre>cd syncartiq-ecommerce/frontend
+npm install
+cp .env.example .env.local    # set NEXT_PUBLIC_API_URL, NEXT_PUBLIC_AI_API_URL
+npm run dev</pre>
+  <p>Storefront: <code>http://localhost:3000</code> · Admin: <code>http://localhost:3000/admin</code></p>
+
+  <h3>3. AI Assistant Backend (port 8001)</h3>
+  <pre>cd syncartiq-ai-assistant/backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # set GOOGLE_API_KEY, JWT_SECRET, LANGFUSE_* (optional)
+uvicorn main:app --reload --host 0.0.0.0 --port 8001</pre>
+  <p>AI docs: <code>http://localhost:8001/ai/docs</code></p>
+
+  <h3>4. AI Assistant Frontend (port 3001)</h3>
+  <pre>cd syncartiq-ai-assistant/frontend
+npm install
+# optional: cp .env.example .env.local
+npm run dev</pre>
+  <p>Chat UI: <code>http://localhost:3001</code></p>
+
+  <h3>5. Seed the database</h3>
+  <pre>cd synthetic_data_generator
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # set GOOGLE_CLOUD_PROJECT
+
+python main.py --mode all --retrain   # generate catalog + orders (first run)
+python main.py --mode sync            # promote to syncartiq_ecommerce</pre>
+</section>
+
+<!-- ── Configuration ── -->
+<section id="config">
+  <h2>Configuration</h2>
+
+  <h3>Ecommerce Backend — <code>backend/.env</code></h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Variable</th><th>Required</th><th>Default</th><th>Description</th></tr>
+      <tr><td><code>BIGQUERY_PROJECT_ID</code></td><td>Yes</td><td>—</td><td>GCP project ID</td></tr>
+      <tr><td><code>BQ_DATASET</code></td><td>No</td><td>syncartiq_ecommerce</td><td>BigQuery dataset</td></tr>
+      <tr><td><code>SECRET_KEY</code></td><td>Yes</td><td>—</td><td>JWT signing secret (min 32 chars)</td></tr>
+      <tr><td><code>ALGORITHM</code></td><td>No</td><td>HS256</td><td>JWT algorithm</td></tr>
+      <tr><td><code>ACCESS_TOKEN_EXPIRE_MINUTES</code></td><td>No</td><td>10080</td><td>Token lifetime (7 days)</td></tr>
+      <tr><td><code>GOOGLE_CLIENT_ID</code></td><td>Yes</td><td>—</td><td>OAuth 2.0 client ID</td></tr>
+      <tr><td><code>GOOGLE_CLIENT_SECRET</code></td><td>Yes</td><td>—</td><td>OAuth 2.0 client secret</td></tr>
+      <tr><td><code>FRONTEND_URL</code></td><td>No</td><td>http://localhost:3000</td><td>CORS + email links</td></tr>
+      <tr><td><code>CORS_ORIGINS</code></td><td>No</td><td>["http://localhost:3000"]</td><td>JSON array of allowed origins</td></tr>
+      <tr><td><code>TAX_RATE</code></td><td>No</td><td>0.18</td><td>GST rate applied to orders</td></tr>
+    </table>
+  </div>
+
+  <h3>AI Backend — <code>backend/.env</code></h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Variable</th><th>Required</th><th>Default</th><th>Description</th></tr>
+      <tr><td><code>GOOGLE_CLOUD_PROJECT</code></td><td>Yes</td><td>—</td><td>GCP project ID</td></tr>
+      <tr><td><code>JWT_SECRET</code></td><td>Yes</td><td>—</td><td>Must match ecommerce <code>SECRET_KEY</code></td></tr>
+      <tr><td><code>GOOGLE_API_KEY</code></td><td>Yes</td><td>—</td><td>Gemini API key</td></tr>
+      <tr><td><code>BQ_DATASET</code></td><td>No</td><td>syncartiq_ecommerce</td><td>BigQuery dataset</td></tr>
+      <tr><td><code>ECOMMERCE_API_URL</code></td><td>No</td><td>http://localhost:8000/api/v1</td><td>Ecommerce backend URL</td></tr>
+      <tr><td><code>ADK_MODEL</code></td><td>No</td><td>gemini-2.5-flash</td><td>Gemini model ID</td></tr>
+      <tr><td><code>JWT_ALGORITHM</code></td><td>No</td><td>HS256</td><td>JWT algorithm</td></tr>
+      <tr><td><code>CORS_ORIGINS</code></td><td>No</td><td>http://localhost:3000</td><td>Comma-separated allowed origins</td></tr>
+      <tr><td><code>LANGFUSE_PUBLIC_KEY</code></td><td>No</td><td>—</td><td>Langfuse public key (tracing off if absent)</td></tr>
+      <tr><td><code>LANGFUSE_SECRET_KEY</code></td><td>No</td><td>—</td><td>Langfuse secret key</td></tr>
+      <tr><td><code>LANGFUSE_HOST</code></td><td>No</td><td>https://cloud.langfuse.com</td><td>Langfuse server</td></tr>
+    </table>
+  </div>
+
+  <h3>Secret Manager secrets (production)</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Secret name</th><th>Injected as</th><th>Used by</th></tr>
+      <tr><td><code>syncartiq-jwt-secret</code></td><td>SECRET_KEY / JWT_SECRET</td><td>ecommerce-api, ai-api</td></tr>
+      <tr><td><code>syncartiq-google-client-secret</code></td><td>GOOGLE_CLIENT_SECRET</td><td>ecommerce-api</td></tr>
+      <tr><td><code>syncartiq-google-api-key</code></td><td>GOOGLE_API_KEY</td><td>ai-api</td></tr>
+      <tr><td><code>syncartiq-langfuse-public-key</code></td><td>LANGFUSE_PUBLIC_KEY</td><td>ai-api</td></tr>
+      <tr><td><code>syncartiq-langfuse-secret-key</code></td><td>LANGFUSE_SECRET_KEY</td><td>ai-api</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ── Deployment ── -->
+<section id="deployment">
+  <h2>Deployment</h2>
+  <p>All four services are deployed to Google Cloud Run (region: <code>asia-south1</code>). Images are built remotely by Cloud Build — no local Docker required.</p>
+
+  <h3>CI/CD Pipeline</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:760px;font-family:'IBM Plex Mono','Poppins',monospace;font-size:12px;">
+      <defs>
+        <marker id="cicd-arr" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
+          <path d="M0,0 L0,5 L7,2.5 z" fill="#674EA7"/>
+        </marker>
+        <marker id="cicd-arr-blue" markerWidth="7" markerHeight="7" refX="5" refY="2.5" orient="auto">
+          <path d="M0,0 L0,5 L7,2.5 z" fill="#0C0A9E"/>
+        </marker>
+        <filter id="cicd-sh" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#0C0A9E" flood-opacity="0.06"/>
+        </filter>
+      </defs>
+
+      <rect x="0" y="0" width="760" height="230" rx="10" fill="#F5F8FF"/>
+
+      <!-- Phase labels -->
+      <text x="46"  y="24" text-anchor="middle" font-size="9" fill="#674EA7" letter-spacing="0.5" font-weight="700">SOURCE</text>
+      <text x="155" y="24" text-anchor="middle" font-size="9" fill="#674EA7" letter-spacing="0.5" font-weight="700">GITLAB</text>
+      <text x="278" y="24" text-anchor="middle" font-size="9" fill="#674EA7" letter-spacing="0.5" font-weight="700">CI CHECK</text>
+      <text x="399" y="24" text-anchor="middle" font-size="9" fill="#674EA7" letter-spacing="0.5" font-weight="700">MANUAL TRIGGER</text>
+      <text x="525" y="24" text-anchor="middle" font-size="9" fill="#674EA7" letter-spacing="0.5" font-weight="700">BUILD</text>
+      <text x="679" y="24" text-anchor="middle" font-size="9" fill="#674EA7" letter-spacing="0.5" font-weight="700">REGISTRY</text>
+
+      <!-- 1. Developer -->
+      <rect x="5"   y="30" width="82"  height="56" rx="7" fill="#FFFFFF" stroke="#D9DDF2" filter="url(#cicd-sh)"/>
+      <text x="46"  y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#0C0A9E">Developer</text>
+      <text x="46"  y="66" text-anchor="middle" font-size="10" fill="#4A5568">git push</text>
+      <text x="46"  y="79" text-anchor="middle" font-size="9"  fill="#674EA7">local machine</text>
+
+      <line x1="87"  y1="58" x2="103" y2="58" stroke="#674EA7" stroke-width="1.5" marker-end="url(#cicd-arr)"/>
+
+      <!-- 2. GitLab Repo -->
+      <rect x="105" y="30" width="100" height="56" rx="7" fill="#FFFFFF" stroke="#D9DDF2" filter="url(#cicd-sh)"/>
+      <text x="155" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#0C0A9E">GitLab Repo</text>
+      <text x="155" y="66" text-anchor="middle" font-size="10" fill="#4A5568">syncartiq</text>
+      <text x="155" y="79" text-anchor="middle" font-size="9"  fill="#674EA7">rameshsankaran branch</text>
+
+      <line x1="205" y1="58" x2="221" y2="58" stroke="#674EA7" stroke-width="1.5" marker-end="url(#cicd-arr)"/>
+
+      <!-- 3. GitLab CI (keep amber — semantic warning) -->
+      <rect x="223" y="30" width="110" height="56" rx="7" fill="#fffbeb" stroke="#fcd34d" filter="url(#cicd-sh)"/>
+      <text x="278" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#92400e">GitLab CI</text>
+      <text x="278" y="66" text-anchor="middle" font-size="10" fill="#92400e">Secret detection</text>
+      <text x="278" y="79" text-anchor="middle" font-size="9"  fill="#4A5568">auto on every push</text>
+
+      <line x1="333" y1="58" x2="349" y2="58" stroke="#9B8DC4" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#cicd-arr)"/>
+      <text x="341" y="52" text-anchor="middle" font-size="8" fill="#674EA7">manual</text>
+
+      <!-- 4. deploy.sh -->
+      <rect x="351" y="30" width="96"  height="56" rx="7" fill="#FFFFFF" stroke="#D9DDF2" filter="url(#cicd-sh)"/>
+      <text x="399" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#0C0A9E">deploy.sh</text>
+      <text x="399" y="66" text-anchor="middle" font-size="10" fill="#4A5568">Manual trigger</text>
+      <text x="399" y="79" text-anchor="middle" font-size="9"  fill="#674EA7">local → GCP</text>
+
+      <line x1="447" y1="58" x2="463" y2="58" stroke="#674EA7" stroke-width="1.5" marker-end="url(#cicd-arr)"/>
+
+      <!-- 5. Cloud Build -->
+      <rect x="465" y="30" width="120" height="56" rx="7" fill="#EEF0FF" stroke="#674EA7" filter="url(#cicd-sh)"/>
+      <text x="525" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#0C0A9E">Cloud Build</text>
+      <text x="525" y="66" text-anchor="middle" font-size="10" fill="#4A5568">Docker image build</text>
+      <text x="525" y="79" text-anchor="middle" font-size="9"  fill="#674EA7">remote · no local Docker</text>
+
+      <line x1="585" y1="58" x2="601" y2="58" stroke="#0C0A9E" stroke-width="1.5" marker-end="url(#cicd-arr-blue)"/>
+      <text x="593" y="52" text-anchor="middle" font-size="8" fill="#0C0A9E">push</text>
+
+      <!-- 6. Artifact Registry -->
+      <rect x="603" y="30" width="152" height="56" rx="7" fill="#EEF0FF" stroke="#674EA7" filter="url(#cicd-sh)"/>
+      <text x="679" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#0C0A9E">Artifact Registry</text>
+      <text x="679" y="66" text-anchor="middle" font-size="10" fill="#4A5568">asia-south1-docker</text>
+      <text x="679" y="79" text-anchor="middle" font-size="9"  fill="#674EA7">4 images stored</text>
+
+      <!-- Connector: Artifact Registry → Cloud Run -->
+      <path d="M679 86 L679 124 L530 124 L530 150" stroke="#0C0A9E" stroke-width="1.5" fill="none" marker-end="url(#cicd-arr-blue)"/>
+      <text x="624" y="120" text-anchor="middle" font-size="9" fill="#0C0A9E">pull &amp; deploy</text>
+
+      <!-- Row 2 label -->
+      <text x="390" y="147" text-anchor="middle" font-size="9" fill="#674EA7" letter-spacing="0.5" font-weight="700">DEPLOY &amp; RUNTIME</text>
+
+      <!-- Secret Manager -->
+      <rect x="5"   y="153" width="155" height="66" rx="7" fill="#FFFFFF" stroke="#D9DDF2" filter="url(#cicd-sh)"/>
+      <text x="82"  y="173" text-anchor="middle" font-size="12" font-weight="700" fill="#0C0A9E">Secret Manager</text>
+      <text x="82"  y="188" text-anchor="middle" font-size="10" fill="#4A5568">JWT · OAuth · API keys</text>
+      <text x="82"  y="201" text-anchor="middle" font-size="9"  fill="#674EA7">Gemini · BigQuery ADC</text>
+      <text x="82"  y="212" text-anchor="middle" font-size="9"  fill="#674EA7">injected at startup</text>
+
+      <line x1="160" y1="186" x2="173" y2="186" stroke="#9B8DC4" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#cicd-arr)"/>
+      <text x="167" y="181" text-anchor="middle" font-size="8" fill="#674EA7">inject</text>
+
+      <!-- Cloud Run big box -->
+      <rect x="175" y="153" width="580" height="66" rx="7" fill="#F5F8FF" stroke="#D9DDF2" stroke-width="1.5"/>
+      <text x="465" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#0C0A9E">Cloud Run — 4 Services  ·  asia-south1  ·  0–5 instances</text>
+
+      <!-- 4 service chips -->
+      <rect x="185" y="177" width="130" height="32" rx="5" fill="#FFFFFF" stroke="#D9DDF2"/>
+      <text x="250" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#0C0A9E">ecommerce-api</text>
+      <text x="250" y="203" text-anchor="middle" font-size="8.5" fill="#4A5568">FastAPI · :8000</text>
+
+      <rect x="325" y="177" width="130" height="32" rx="5" fill="#FFFFFF" stroke="#D9DDF2"/>
+      <text x="390" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#0C0A9E">ecommerce-web</text>
+      <text x="390" y="203" text-anchor="middle" font-size="8.5" fill="#4A5568">Next.js · :3000</text>
+
+      <rect x="465" y="177" width="130" height="32" rx="5" fill="#EEF0FF" stroke="#674EA7"/>
+      <text x="530" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#0C0A9E">ai-api</text>
+      <text x="530" y="203" text-anchor="middle" font-size="8.5" fill="#4A5568">FastAPI ADK · :8001</text>
+
+      <rect x="605" y="177" width="142" height="32" rx="5" fill="#EEF0FF" stroke="#674EA7"/>
+      <text x="676" y="191" text-anchor="middle" font-size="10" font-weight="700" fill="#0C0A9E">ai-web</text>
+      <text x="676" y="203" text-anchor="middle" font-size="8.5" fill="#4A5568">Next.js · :3001</text>
+    </svg>
+  </div>
+
+  <h3>Deploy script</h3>
+  <pre># Full deploy (build + push + deploy all 4 services)
+./deploy.sh
+
+# Skip image rebuild (config/secret changes only)
+./deploy.sh --skip-build
+
+# Skip writing secrets to Secret Manager
+./deploy.sh --skip-secrets</pre>
+
+  <h3>Deploy steps</h3>
+  <div class="flow-steps">
+    <div class="flow-step">
+      <div class="flow-step-content">
+        <strong>Enable APIs &amp; set up IAM</strong>
+        <span>Enables Cloud Run, Artifact Registry, Cloud Build, Secret Manager, BigQuery. Creates service account <code>syncartiq-cloudrun</code> with BigQuery + Secret Manager roles.</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-content">
+        <strong>Write secrets</strong>
+        <span>Reads values from local <code>.env</code> files and upserts 5 secrets in Secret Manager.</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-content">
+        <strong>Build backend images via Cloud Build</strong>
+        <span>Submits <code>syncartiq-ecommerce/backend</code> and <code>syncartiq-ai-assistant/backend</code> to Cloud Build. Images pushed to Artifact Registry.</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-content">
+        <strong>Deploy ecommerce-api + ai-api</strong>
+        <span>Deploys both Cloud Run services with env vars + secret mounts. Returns live URLs.</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-content">
+        <strong>Build &amp; deploy frontend images</strong>
+        <span>Builds Next.js images with correct <code>NEXT_PUBLIC_*</code> build args (real Cloud Run URLs). Deploys <code>ecommerce-web</code> and <code>ai-web</code>.</span>
+      </div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-content">
+        <strong>Update CORS &amp; rebuild ecommerce-web</strong>
+        <span>Updates CORS origins on both APIs with final URLs, then rebuilds the storefront image with the AI assistant URL baked in.</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Cloud Run services</h3>
+  <div class="table-wrap">
+    <table>
+      <tr><th>Service</th><th>Image</th><th>Memory</th><th>Instances</th><th>URL</th></tr>
+      <tr><td>ecommerce-api</td><td>ecommerce-api:latest</td><td>512 Mi</td><td>0–5</td><td>ecommerce-api-*.run.app</td></tr>
+      <tr><td>ecommerce-web</td><td>ecommerce-web:latest</td><td>512 Mi</td><td>0–3</td><td>ecommerce-web-*.run.app</td></tr>
+      <tr><td>ai-api</td><td>ai-api:latest</td><td>512 Mi</td><td>0–5</td><td>ai-api-*.run.app</td></tr>
+      <tr><td>ai-web</td><td>ai-web:latest</td><td>512 Mi</td><td>0–3</td><td>ai-web-*.run.app</td></tr>
+    </table>
+  </div>
+
+  <div class="note"><strong>After deploy:</strong> Add the two new Cloud Run URLs to Google OAuth 2.0 Authorized JavaScript Origins in the GCP Console → APIs &amp; Services → Credentials.</div>
+</section>
+
+<!-- ── Database Schema ── -->
+<section id="database">
+  <h2>Database Schema</h2>
+  <p>All data lives in Google BigQuery, dataset <code>syncartiq_ecommerce</code> (region: <code>asia-south1</code>). Tables are created by <code>database/init_schema.py</code> and populated by the synthetic data generator.</p>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Table</th><th>Key columns</th><th>Purpose</th></tr>
+      <tr><td><code>categories</code></td><td>category_id, category_name, category_slug, parent_category_id</td><td>Product taxonomy</td></tr>
+      <tr><td><code>products</code></td><td>product_id, product_name, category_id, price_inr, mrp_inr, stock_status, stock_value, product_image, brand_name, is_active, is_featured</td><td>Product catalog</td></tr>
+      <tr><td><code>product_reviews</code></td><td>review_id, product_id, app_user_id, rating, review_text, created_at</td><td>Customer reviews</td></tr>
+      <tr><td><code>app_users</code></td><td>app_user_id, email, password_hash, auth_provider, is_active, is_guest</td><td>Authentication accounts</td></tr>
+      <tr><td><code>customer_profiles</code></td><td>profile_id, app_user_id, first_name, last_name, phone_number, loyalty_tier</td><td>Profile &amp; loyalty data</td></tr>
+      <tr><td><code>customer_addresses</code></td><td>address_id, app_user_id, address_line_1, city, state, pincode, is_default</td><td>Saved delivery addresses</td></tr>
+      <tr><td><code>carts</code></td><td>cart_id, app_user_id, status, created_at</td><td>Active shopping sessions</td></tr>
+      <tr><td><code>cart_items</code></td><td>cart_item_id, cart_id, product_id, quantity, unit_price_inr</td><td>Items in cart</td></tr>
+      <tr><td><code>checkout_sessions</code></td><td>session_id, app_user_id, step, shipping_address_id, payment_method_code, grand_total</td><td>Multi-step checkout state</td></tr>
+      <tr><td><code>payment_methods</code></td><td>method_code, method_name, is_active</td><td>Supported payment methods</td></tr>
+      <tr><td><code>shipping_methods</code></td><td>method_code, method_name, base_rate_inr, estimated_days</td><td>Shipping options</td></tr>
+      <tr><td><code>orders</code></td><td>order_id, order_number, app_user_id, order_status, payment_status, grand_total, order_date</td><td>Placed orders</td></tr>
+      <tr><td><code>order_items</code></td><td>order_item_id, order_id, product_id, product_name_snapshot, quantity, line_total_inr</td><td>Line items per order</td></tr>
+      <tr><td><code>order_status_history</code></td><td>history_id, order_id, old_status, new_status, changed_at, remarks</td><td>Status audit trail</td></tr>
+    </table>
+  </div>
+
+  <h3>Entity relationships</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 700 300" width="100%" style="font-family:'IBM Plex Mono','Poppins',monospace;font-size:11px;">
+      <defs>
+        <marker id="er" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L6,3 z" fill="#674EA7"/>
+        </marker>
+        <filter id="er-sh" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#0C0A9E" flood-opacity="0.06"/>
+        </filter>
+      </defs>
+
+      <rect x="0" y="0" width="700" height="300" rx="10" fill="#F5F8FF"/>
+
+      <!-- app_users (primary — blue border) -->
+      <rect x="10" y="120" width="110" height="40" rx="6" fill="#FFFFFF" stroke="#0C0A9E" stroke-width="1.5" filter="url(#er-sh)"/>
+      <text x="65" y="136" text-anchor="middle" font-weight="700" fill="#0C0A9E">app_users</text>
+      <text x="65" y="151" text-anchor="middle" fill="#674EA7" font-size="10">app_user_id (PK)</text>
+
+      <!-- customer_profiles -->
+      <rect x="10" y="200" width="110" height="40" rx="6" fill="#FFFFFF" stroke="#D9DDF2" filter="url(#er-sh)"/>
+      <text x="65" y="216" text-anchor="middle" font-weight="600" fill="#0C0A9E">customer_profiles</text>
+      <text x="65" y="231" text-anchor="middle" fill="#4A5568" font-size="10">app_user_id (FK)</text>
+
+      <!-- carts (primary) -->
+      <rect x="160" y="60" width="110" height="40" rx="6" fill="#FFFFFF" stroke="#0C0A9E" stroke-width="1.5" filter="url(#er-sh)"/>
+      <text x="215" y="76" text-anchor="middle" font-weight="700" fill="#0C0A9E">carts</text>
+      <text x="215" y="91" text-anchor="middle" fill="#674EA7" font-size="10">app_user_id (FK)</text>
+
+      <!-- cart_items -->
+      <rect x="160" y="130" width="110" height="40" rx="6" fill="#FFFFFF" stroke="#D9DDF2" filter="url(#er-sh)"/>
+      <text x="215" y="146" text-anchor="middle" font-weight="600" fill="#0C0A9E">cart_items</text>
+      <text x="215" y="161" text-anchor="middle" fill="#4A5568" font-size="10">cart_id (FK)</text>
+
+      <!-- orders (primary) -->
+      <rect x="160" y="200" width="110" height="40" rx="6" fill="#FFFFFF" stroke="#0C0A9E" stroke-width="1.5" filter="url(#er-sh)"/>
+      <text x="215" y="216" text-anchor="middle" font-weight="700" fill="#0C0A9E">orders</text>
+      <text x="215" y="231" text-anchor="middle" fill="#674EA7" font-size="10">app_user_id (FK)</text>
+
+      <!-- order_items -->
+      <rect x="320" y="200" width="115" height="40" rx="6" fill="#FFFFFF" stroke="#D9DDF2" filter="url(#er-sh)"/>
+      <text x="377" y="216" text-anchor="middle" font-weight="600" fill="#0C0A9E">order_items</text>
+      <text x="377" y="231" text-anchor="middle" fill="#4A5568" font-size="10">order_id (FK)</text>
+
+      <!-- order_status_history -->
+      <rect x="320" y="250" width="115" height="40" rx="6" fill="#FFFFFF" stroke="#D9DDF2" filter="url(#er-sh)"/>
+      <text x="377" y="266" text-anchor="middle" font-weight="600" fill="#0C0A9E" font-size="10">order_status_history</text>
+      <text x="377" y="281" text-anchor="middle" fill="#4A5568" font-size="10">order_id (FK)</text>
+
+      <!-- products (primary) -->
+      <rect x="490" y="130" width="100" height="40" rx="6" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#er-sh)"/>
+      <text x="540" y="146" text-anchor="middle" font-weight="700" fill="#0C0A9E">products</text>
+      <text x="540" y="161" text-anchor="middle" fill="#674EA7" font-size="10">category_id (FK)</text>
+
+      <!-- categories (primary) -->
+      <rect x="610" y="130" width="80" height="40" rx="6" fill="#EEF0FF" stroke="#674EA7" stroke-width="1.5" filter="url(#er-sh)"/>
+      <text x="650" y="146" text-anchor="middle" font-weight="700" fill="#0C0A9E">categories</text>
+      <text x="650" y="161" text-anchor="middle" fill="#674EA7" font-size="10">category_id PK</text>
+
+      <!-- product_reviews -->
+      <rect x="490" y="60" width="100" height="40" rx="6" fill="#FFFFFF" stroke="#D9DDF2" filter="url(#er-sh)"/>
+      <text x="540" y="76" text-anchor="middle" font-weight="600" fill="#0C0A9E">product_reviews</text>
+      <text x="540" y="91" text-anchor="middle" fill="#4A5568" font-size="10">product_id (FK)</text>
+
+      <!-- Relationship lines -->
+      <line x1="65" y1="160" x2="65" y2="200" stroke="#674EA7" stroke-width="1" marker-end="url(#er)"/>
+      <line x1="120" y1="140" x2="160" y2="80" stroke="#674EA7" stroke-width="1" marker-end="url(#er)"/>
+      <line x1="215" y1="100" x2="215" y2="130" stroke="#674EA7" stroke-width="1" marker-end="url(#er)"/>
+      <line x1="120" y1="145" x2="160" y2="220" stroke="#674EA7" stroke-width="1" marker-end="url(#er)"/>
+      <line x1="270" y1="220" x2="320" y2="220" stroke="#674EA7" stroke-width="1" marker-end="url(#er)"/>
+      <line x1="270" y1="230" x2="320" y2="260" stroke="#674EA7" stroke-width="1" marker-end="url(#er)"/>
+      <line x1="435" y1="220" x2="490" y2="155" stroke="#674EA7" stroke-width="1" marker-end="url(#er)"/>
+      <line x1="270" y1="155" x2="490" y2="155" stroke="#674EA7" stroke-width="1" marker-end="url(#er)"/>
+      <line x1="590" y1="150" x2="610" y2="150" stroke="#674EA7" stroke-width="1" marker-end="url(#er)"/>
+      <line x1="540" y1="130" x2="540" y2="100" stroke="#674EA7" stroke-width="1" marker-end="url(#er)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ── Known Limitations / Design Decisions ── -->
+<section id="limitations">
+  <h2>Known Limitations &amp; Design Decisions</h2>
+  <p>Documented trade-offs made during development. These are intentional decisions or accepted constraints, not unfinished work.</p>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Area</th><th>Limitation / Decision</th><th>Reason</th></tr>
+      <tr>
+        <td><strong>Database</strong></td>
+        <td>No row-level transactions</td>
+        <td>BigQuery is an analytical warehouse — it does not support <code>BEGIN/COMMIT</code> transactions at the row level. All write operations are best-effort; errors surface at the Python layer.</td>
+      </tr>
+      <tr>
+        <td><strong>Session storage</strong></td>
+        <td>AI chat sessions are in-memory only</td>
+        <td>ADK <code>InMemorySessionService</code> holds conversation history in the process heap. A Cloud Run instance restart (scale-to-zero, new deployment) drops all active sessions. Upgrading to a persistent session store (Redis, Firestore) is the recommended next step for production.</td>
+      </tr>
+      <tr>
+        <td><strong>CTGAN models</strong></td>
+        <td>Pickle files are not version-controlled</td>
+        <td>Trained <code>.pkl</code> files under <code>trained_models/gan/</code> are excluded from git (<code>.gitignore</code>) because they are large binary artefacts derived from the seed data. They are rebuilt locally with <code>--retrain</code> or on first run.</td>
+      </tr>
+      <tr>
+        <td><strong>Cold start latency</strong></td>
+        <td>Cloud Run scales to zero</td>
+        <td>All four Cloud Run services are configured with minimum instances = 0. The first request after idle may experience a 1–3 s cold start. Set <code>--min-instances 1</code> on the ecommerce-api and ai-api services in <code>deploy.sh</code> to eliminate this at the cost of idle billing.</td>
+      </tr>
+      <tr>
+        <td><strong>Payments</strong></td>
+        <td>No real payment gateway</td>
+        <td>The checkout flow is a demonstration. Payment methods are stored in BigQuery; no money moves. A Razorpay or Stripe integration would replace the current <em>mock-complete</em> step in the checkout router.</td>
+      </tr>
+      <tr>
+        <td><strong>Admin auth</strong></td>
+        <td>HTTP Basic Auth for admin panel</td>
+        <td>The admin router uses a single username/password from environment variables, checked on every request. There is no session or token expiry. This is intentional for simplicity — the admin panel is not exposed to end users.</td>
+      </tr>
+      <tr>
+        <td><strong>SSE streaming</strong></td>
+        <td>No client-side reconnect</td>
+        <td>The AI chat frontend opens a one-shot <code>fetch</code> with <code>ReadableStream</code>. If the network drops mid-stream the user sees an incomplete response. A proper <code>EventSource</code> with <code>Last-Event-ID</code> retry would require session-level event buffering on the server.</td>
+      </tr>
+      <tr>
+        <td><strong>Order status weights</strong></td>
+        <td>Hardcoded in postprocessor</td>
+        <td>The 70 % delivered / 15 % cancelled / 10 % returned / 5 % partially-returned split is defined as a Python constant in <code>order_postprocessor.py</code>. Moving it to <code>config.json</code> is straightforward but was not prioritised.</td>
+      </tr>
+      <tr>
+        <td><strong>Product catalog size</strong></td>
+        <td>Capped at CSV row count (434)</td>
+        <td><code>num_products</code> in <code>config.json</code> controls how many products are generated, but it is silently capped at the number of rows in <code>amazon_product_images.csv</code>. Adding more products requires appending rows to that file.</td>
+      </tr>
+      <tr>
+        <td><strong>Image hosting</strong></td>
+        <td>Images require public GCS bucket</td>
+        <td>Product images are downloaded from Amazon India CDN and re-uploaded to a GCS bucket. That bucket must be publicly readable so storefront users can load images without authentication. This is intentional — product images are not sensitive.</td>
+      </tr>
+      <tr>
+        <td><strong>Search</strong></td>
+        <td>Full-text search via BigQuery LIKE</td>
+        <td>Product search runs a <code>LOWER(product_name) LIKE '%query%'</code> query against BigQuery. There is no search index. For a dataset of ~434 products this is fast enough; at larger scale a dedicated search service (Typesense, Elasticsearch) would be required.</td>
+      </tr>
+    </table>
+  </div>
+</section>
+
+<footer>
+  SynCartIQ Technical Documentation &nbsp;·&nbsp; Generated 2026 &nbsp;·&nbsp; Google Cloud Run · BigQuery · Google ADK · Gemini 2.5 Flash
+</footer>
+
+</main>
+
+<!-- ── Sidebar active-link tracking ── -->
+<script>
+  const sections = document.querySelectorAll('section[id]')
+  const links = document.querySelectorAll('nav#sidebar a[href^="#"]')
+
+  function setActive() {
+    let current = ''
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 80) current = s.id
+    })
+    links.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current)
+    })
+  }
+
+  window.addEventListener('scroll', setActive, { passive: true })
+  setActive()
+</script>
+</body>
+</html>

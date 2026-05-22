@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Data Quality Overview</h1>
+  {% if has_report %}
+  <p class="muted">Report generated: {{ generated_at }}</p>
+  {% endif %}
+</div>
+
+{% if not has_report %}
+<div class="alert alert-warning">
+  No quality report found. Run <code>python main.py --mode compare</code> to generate one.
+</div>
+{% else %}
+
+<!-- Summary Score Cards -->
+<div class="card-grid card-grid-3">
+  <div class="card stat-card">
+    <div class="stat-label">GAN — KS Similarity</div>
+    <div class="stat-value text-brand">{{ summary.ks_similarity_pct.gan }}%</div>
+    <div class="stat-sub">columns with similar distributions</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">TVAE — KS Similarity</div>
+    <div class="stat-value text-brand">{{ summary.ks_similarity_pct.tvae }}%</div>
+    <div class="stat-sub">columns with similar distributions</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">KS Tests Run</div>
+    <div class="stat-value">{{ summary.total_ks_tests }}</div>
+    <div class="stat-sub">across all tables &amp; columns</div>
+  </div>
+</div>
+
+<!-- DCR Cards -->
+<div class="card-grid card-grid-2">
+  <div class="card stat-card">
+    <div class="stat-label">GAN — Avg DCR (Privacy Score)</div>
+    <div class="stat-value text-accent">{{ summary.avg_dcr.gan if summary.avg_dcr.gan is not none else "—" }}</div>
+    <div class="stat-sub">higher = more diverse / private</div>
+  </div>
+  <div class="card stat-card">
+    <div class="stat-label">TVAE — Avg DCR (Privacy Score)</div>
+    <div class="stat-value text-accent">{{ summary.avg_dcr.tvae if summary.avg_dcr.tvae is not none else "—" }}</div>
+    <div class="stat-sub">higher = more diverse / private</div>
+  </div>
+</div>
+
+<!-- Row Counts per Table -->
+<div class="card">
+  <div class="card-header">Row Counts by Table</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Table</th>
+        <th class="text-right">GAN Rows</th>
+        <th class="text-right">TVAE Rows</th>
+        <th class="text-right">Difference</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for table, tbl in report.tables.items() %}
+      <tr>
+        <td><code>{{ table }}</code></td>
+        <td class="text-right">{{ tbl.row_counts.gan | default(0) | int }}</td>
+        <td class="text-right">{{ tbl.row_counts.tvae | default(0) | int }}</td>
+        <td class="text-right {% if (tbl.row_counts.gan | default(0) | int) != (tbl.row_counts.tvae | default(0) | int) %}text-warn{% endif %}">
+          {{ ((tbl.row_counts.gan | default(0)) - (tbl.row_counts.tvae | default(0))) | int | abs }}
+        </td>
+      </tr>
+      {% endfor %}
+      <tr class="table-footer">
+        <td><strong>Total</strong></td>
+        <td class="text-right"><strong>{{ row_counts_total.gan }}</strong></td>
+        <td class="text-right"><strong>{{ row_counts_total.tvae }}</strong></td>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Production Model Switcher -->
+<div class="card">
+  <div class="card-header">Production Model</div>
+  <p>
+    The production model's data is synced into <code>syncartiq_ecommerce</code>
+    when you run <code>python main.py --mode sync</code>.
+  </p>
+  <form method="POST" action="/set-production" class="prod-form">
+    <label class="radio-card {% if production_model == 'gan' %}selected{% endif %}">
+      <input type="radio" name="model" value="gan" {% if production_model == 'gan' %}checked{% endif %} />
+      <span class="radio-label">CTGAN</span>
+      <span class="radio-sub">Dataset: {{ datasets.gan }}</span>
+    </label>
+    <label class="radio-card {% if production_model == 'tvae' %}selected{% endif %}">
+      <input type="radio" name="model" value="tvae" {% if production_model == 'tvae' %}checked{% endif %} />
+      <span class="radio-label">TVAE</span>
+      <span class="radio-sub">Dataset: {{ datasets.tvae }}</span>
+    </label>
+    <button type="submit" class="btn btn-primary">Set as Production &amp; Save</button>
+  </form>
+</div>
+
+{% endif %}
+{% endblock %}

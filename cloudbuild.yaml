@@ -1,0 +1,155 @@
+substitutions:
+  _REGION: asia-south1
+  _REGISTRY: asia-south1-docker.pkg.dev/syncartiq/syncartiq
+  _ECOM_API_URL: https://ecommerce-api-iuun5wm2ha-el.a.run.app
+  _AI_API_URL: https://ai-api-iuun5wm2ha-el.a.run.app
+  _ECOM_WEB_URL: https://ecommerce-web-iuun5wm2ha-el.a.run.app
+  _AI_WEB_URL: https://ai-web-iuun5wm2ha-el.a.run.app
+  _GOOGLE_CLIENT_ID: "443817894289-esiit954adtm3l7lkc8crsluattro8av.apps.googleusercontent.com"
+  _SA_EMAIL: syncartiq-cloudrun@syncartiq.iam.gserviceaccount.com
+  _GATE_USER: admin
+  _GATE_PASS: syncartiq2025
+
+steps:
+  # ── Build all 4 images in parallel ──────────────────────────────────────────
+
+  - name: gcr.io/cloud-builders/docker
+    id: build-ecommerce-api
+    waitFor: ["-"]
+    args:
+      - build
+      - -t
+      - $_REGISTRY/ecommerce-api:$COMMIT_SHA
+      - -t
+      - $_REGISTRY/ecommerce-api:latest
+      - syncartiq-ecommerce/backend
+
+  - name: gcr.io/cloud-builders/docker
+    id: build-ai-api
+    waitFor: ["-"]
+    args:
+      - build
+      - -t
+      - $_REGISTRY/ai-api:$COMMIT_SHA
+      - -t
+      - $_REGISTRY/ai-api:latest
+      - syncartiq-ai-assistant/backend
+
+  - name: gcr.io/cloud-builders/docker
+    id: build-ecommerce-web
+    waitFor: ["-"]
+    args:
+      - build
+      - -t
+      - $_REGISTRY/ecommerce-web:$COMMIT_SHA
+      - -t
+      - $_REGISTRY/ecommerce-web:latest
+      - --build-arg
+      - NEXT_PUBLIC_API_URL=$_ECOM_API_URL/api/v1
+      - --build-arg
+      - NEXT_PUBLIC_AI_API_URL=$_AI_API_URL
+      - --build-arg
+      - NEXT_PUBLIC_AI_ASSISTANT_URL=$_AI_WEB_URL
+      - --build-arg
+      - NEXT_PUBLIC_GOOGLE_CLIENT_ID=$_GOOGLE_CLIENT_ID
+      - syncartiq-ecommerce/frontend
+
+  - name: gcr.io/cloud-builders/docker
+    id: build-ai-web
+    waitFor: ["-"]
+    args:
+      - build
+      - -t
+      - $_REGISTRY/ai-web:$COMMIT_SHA
+      - -t
+      - $_REGISTRY/ai-web:latest
+      - --build-arg
+      - NEXT_PUBLIC_AI_API_URL=$_AI_API_URL
+      - --build-arg
+      - NEXT_PUBLIC_ECOMMERCE_API_URL=$_ECOM_API_URL/api/v1
+      - --build-arg
+      - NEXT_PUBLIC_STOREFRONT_URL=$_ECOM_WEB_URL
+      - --build-arg
+      - NEXT_PUBLIC_GOOGLE_CLIENT_ID=$_GOOGLE_CLIENT_ID
+      - syncartiq-ai-assistant/frontend
+
+  # ── Push all 4 images in parallel ───────────────────────────────────────────
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-ecommerce-api
+    waitFor: [build-ecommerce-api]
+    args: [push, --all-tags, $_REGISTRY/ecommerce-api]
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-ai-api
+    waitFor: [build-ai-api]
+    args: [push, --all-tags, $_REGISTRY/ai-api]
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-ecommerce-web
+    waitFor: [build-ecommerce-web]
+    args: [push, --all-tags, $_REGISTRY/ecommerce-web]
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-ai-web
+    waitFor: [build-ai-web]
+    args: [push, --all-tags, $_REGISTRY/ai-web]
+
+  # ── Deploy all 4 services (after respective push) ───────────────────────────
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    id: deploy-ecommerce-api
+    waitFor: [push-ecommerce-api]
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ecommerce-api
+      - --image=$_REGISTRY/ecommerce-api:$COMMIT_SHA
+      - --region=$_REGION
+      - --service-account=$_SA_EMAIL
+      - --quiet
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    id: deploy-ai-api
+    waitFor: [push-ai-api]
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ai-api
+      - --image=$_REGISTRY/ai-api:$COMMIT_SHA
+      - --region=$_REGION
+      - --service-account=$_SA_EMAIL
+      - --update-env-vars=STOREFRONT_URL=$_ECOM_WEB_URL
+      - --quiet
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    id: deploy-ecommerce-web
+    waitFor: [push-ecommerce-web]
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ecommerce-web
+      - --image=$_REGISTRY/ecommerce-web:$COMMIT_SHA
+      - --region=$_REGION
+      - --update-env-vars=GATE_USER=$_GATE_USER,GATE_PASS=$_GATE_PASS
+      - --quiet
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    id: deploy-ai-web
+    waitFor: [push-ai-web]
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ai-web
+      - --image=$_REGISTRY/ai-web:$COMMIT_SHA
+      - --region=$_REGION
+      - --update-env-vars=GATE_USER=$_GATE_USER,GATE_PASS=$_GATE_PASS
+      - --quiet
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: E2_HIGHCPU_8

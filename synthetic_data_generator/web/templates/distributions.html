@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Distributions{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Column Distributions — GAN vs TVAE</h1>
+  <p class="muted">Side-by-side comparison of numeric column statistics. KS test p &gt; 0.05 means distributions are statistically similar.</p>
+</div>
+
+{% if not has_report %}
+<div class="alert alert-warning">
+  No quality report found. Run <code>python main.py --mode compare</code> first.
+</div>
+{% else %}
+
+{% for table, cols in chart_data.items() %}
+<div class="card">
+  <div class="card-header">Table: <code>{{ table }}</code></div>
+  <div class="stat-grid">
+    {% for col, data in cols.items() %}
+    <div class="stat-compare-card">
+      <div class="stat-compare-title">{{ col }}</div>
+
+      <!-- KS badge -->
+      {% if data.ks %}
+        {% if data.ks.similar %}
+        <span class="badge badge-success">KS p={{ data.ks.p_value }} ✓ Similar</span>
+        {% else %}
+        <span class="badge badge-danger">KS p={{ data.ks.p_value }} ✗ Different</span>
+        {% endif %}
+      {% endif %}
+
+      <table class="mini-table">
+        <thead>
+          <tr><th>Stat</th><th>GAN</th><th>TVAE</th></tr>
+        </thead>
+        <tbody>
+          {% for stat in ['mean','median','std','min','max'] %}
+          <tr>
+            <td>{{ stat }}</td>
+            <td>{% if data.gan %}{{ data.gan[stat] if data.gan[stat] is not none else '—' }}{% else %}—{% endif %}</td>
+            <td>{% if data.tvae %}{{ data.tvae[stat] if data.tvae[stat] is not none else '—' }}{% else %}—{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endfor %}
+
+{% endif %}
+{% endblock %}
